@@ -28,6 +28,8 @@ internal static class Program
         if (args.Length == 4 && args[0] == "--compose-preview") return await ComposePreviewTests.RunIntegrationAsync(args[1], args[2], args[3]);
         if (args.Length == 4 && args[0] == "--kotlin-targets") return await KotlinTargetsIntegration.RunAsync(args[1], args[2], args[3]);
         if (args.Length == 3 && args[0] == "--templates") return TemplateTests.Generate(args[1], args[2]);
+        // Real Gradle test runs of samples/kotlin-tests (T34): --kotlin-tests <sample> <TestRun.gradle> [<JAVA_HOME>]
+        if ((args.Length == 3 || args.Length == 4) && args[0] == "--kotlin-tests") return await TestingTests.RunIntegrationAsync(args[1], args[2], args.Length == 4 ? args[3] : "");
         if (args.Length == 2 && args[0] == "--etw-emit") return EtwTests.Emit(int.Parse(args[1]));
         if (args.Length == 1 && args[0] == "--etw")
         {
@@ -84,6 +86,15 @@ internal static class Program
                 Console.WriteLine((failures.Count == 0 ? "PASS: " : "FAIL: " + failures.Count + " of ") + assertions + " assertions (mise" + (live ? ", live mise.exe" : "") + ").");
                 return failures.Count == 0 ? 0 : 1;
             }
+            if (args.Length == 1 && args[0] == "--testing")
+            {
+                // Test discovery, Gradle test tasks, run plans and the result protocol (T34); reports every failing check.
+                var failures = new System.Collections.Generic.List<string>();
+                TestingTests.Run(root, (condition, message) => { assertions++; if (!condition) failures.Add(message); });
+                foreach (var failure in failures) Console.WriteLine("FAIL: " + failure);
+                Console.WriteLine((failures.Count == 0 ? "PASS: " : "FAIL: " + failures.Count + " of ") + assertions + " assertions (testing).");
+                return failures.Count == 0 ? 0 : 1;
+            }
             if (args.Length == 1 && args[0] == "--codelens")
             {
                 // Reports every failing CodeLens check, not only the first one.
@@ -113,6 +124,7 @@ internal static class Program
             ProjectSettingsTests.Run(root, Check);
             WorkspaceSettingsTests.Run(Path.Combine(root, "workspace-settings"), Check);
             TemplateTests.Run(Path.Combine(root, "templates"), Check);
+            TestingTests.Run(Path.Combine(root, "testing"), Check);
             await GradleModelTests.RunAsync(root, Check);
             await MultiplatformTests.RunAsync(root, Check);
             if (args.Length == 1 && args[0] == "--target-features")

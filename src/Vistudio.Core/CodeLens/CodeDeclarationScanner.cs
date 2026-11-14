@@ -20,6 +20,8 @@ namespace Vistudio.Core.CodeLens
         Expect = 8,
         /// <summary>Kotlin <c>actual</c>.</summary>
         Actual = 16,
+        /// <summary>A test class or test function (set by <c>Vistudio.Core.Testing.JvmTestScanner.MarkTests</c>, not by this scanner).</summary>
+        Test = 32,
     }
 
     /// <summary>A declaration that gets CodeLens: positions are 0-based (LSP) and in UTF-16 units.</summary>
@@ -54,6 +56,7 @@ namespace Vistudio.Core.CodeLens
         public bool IsPreview => (Traits & CodeDeclarationTraits.Preview) != 0;
         public bool IsExpect => (Traits & CodeDeclarationTraits.Expect) != 0;
         public bool IsActual => (Traits & CodeDeclarationTraits.Actual) != 0;
+        public bool IsTest => (Traits & CodeDeclarationTraits.Test) != 0;
         public bool IsType => Kind == CodeDeclarationKind.Class || Kind == CodeDeclarationKind.Interface || Kind == CodeDeclarationKind.Object || Kind == CodeDeclarationKind.Enum;
         public string QualifiedName => Container == null ? Name : Container + "." + Name;
         public override string ToString() => Kind + " " + QualifiedName + " @" + NameLine + ":" + NameColumn;

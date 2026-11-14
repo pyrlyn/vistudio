@@ -27,6 +27,15 @@ namespace Vistudio
             get { ThreadHelper.ThrowIfNotOnUIThread(); return loadedProjects.Count == 0 ? null : loadedProjects[0]; }
         }
 
+        /// <summary>Every loaded .kotlinproj, in load order (UI thread).</summary>
+        public IReadOnlyList<string> LoadedProjectFiles
+        {
+            get { ThreadHelper.ThrowIfNotOnUIThread(); return loadedProjects.ToArray(); }
+        }
+
+        /// <summary>Raised on the UI thread after a .kotlinproj loads or closes (Test Explorer containers follow it).</summary>
+        public event Action? ProjectsChanged;
+
         public string? ProjectFileFor(string root)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
@@ -38,6 +47,7 @@ namespace Vistudio
             ThreadHelper.ThrowIfNotOnUIThread();
             if (loadedProjects.Exists(p => string.Equals(p, projectFile, StringComparison.OrdinalIgnoreCase))) return;
             loadedProjects.Add(projectFile);
+            ProjectsChanged?.Invoke();
             if (loadedProjects.Count == 1 && folders?.CurrentWorkspace == null) RaiseWorkspaceChanged();
         }
 
@@ -47,6 +57,7 @@ namespace Vistudio
             var index = loadedProjects.FindIndex(p => string.Equals(p, projectFile, StringComparison.OrdinalIgnoreCase));
             if (index < 0) return;
             loadedProjects.RemoveAt(index);
+            ProjectsChanged?.Invoke();
             if (index == 0 && folders?.CurrentWorkspace == null) RaiseWorkspaceChanged();
         }
 

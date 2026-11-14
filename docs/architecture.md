@@ -88,6 +88,28 @@ Further lens kinds (`JvmCodeLensKinds.cs`) use scanner traits carried in the cod
 
 Inlay hints are drawn by Visual Studio's LSP client (`textDocument/inlayHint`, resolve, refresh). `InlayHintsViewOptions` sets the `EnableInlayHints` editor option on Kotlin/Java views (Visual Studio defaults to showing hints only while Alt+F1 is held). Kotlin LSP 271 asks `workspace/configuration` for section `jetbrains.kotlin` before each request and returns no hints for a null answer; Visual Studio answers that request only from Open Folder workspace settings, and an LSP middle layer sees only client-to-server traffic. `LspConfigurationReader` therefore wraps the server output, answers that section with the flat option-id object from `InlayHints.KotlinOptions`, and writes the response through `KotlinInitializeStream.InjectAsync`, which places it between client frames; every other frame passes unchanged. JDT LS gets `java.inlayHints` in its initialization options. Middle layers normalize results: whitespace-only hints become padding and hints without a kind get one. Probe: `tests/integration/verify-inlay-hints.py`.
 
+## Test path (Test Explorer and test lenses, T34)
+
+Responsibilities stay separate: the IDE side finds containers, passes settings and attaches the debugger; the VSTest adapter (in Visual Studio's test host, out of process) discovers and runs; Gradle runs the tests in the user's own JVM build; the Kotlin language server only provides the DAP endpoint for debugging.
+
+| Class / file | Responsibility |
+| --- | --- |
+| `JvmTestScanner` (Core) | Lexical test discovery on top of `CodeDeclarationScanner`: JUnit 5/4, kotlin.test, TestNG annotations (`@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory`, `@TestTemplate`, `@Nested`, `@Disabled`/`@Ignore`, `@DisplayName`), framework from imports, Kotest specs by supertype with their top-level `test`/`should`/`"…" { }` tests; `MarkTests` adds the `Test` trait for lenses |
+| `JvmTestProject` (Core) | Test source roots and Gradle test tasks from the imported `.kotlinproj` (`SourceRoot`, `Target`, `KotlinSourceSet`), convention fallback; stack frames rewritten to Visual Studio's clickable `in file:line N` form |
+| `JvmTestPlan`, `JvmTestRunner`, `JvmTestResultMatcher` (Core) | Gradle invocations for a selection (one run; one debug run per JVM task, non-JVM tests reported as not debuggable), filters, result-to-test mapping (parameterized invocations, Kotest tests, unlisted tests) |
+| `GradleTestProtocol` (Core) | Tab-separated, escaped result lines from the init script (no JSON library in the test host) and the JDWP "Listening" line |
+| `GradleCommand.CreateTest` (Core) | `--continue --init-script TestRun.gradle <tasks>`; filters and debug port travel in environment variables |
+| `Build/TestRun.gradle` | For every `AbstractTestTask` in the task graph: filters, `ignoreFailures`, no up-to-date check, a `TestListener`/`TestOutputListener` printing the protocol; with a debug port, JVM `Test` tasks get one fork with a suspended JDWP server on localhost |
+| `Vistudio.Kotlin.TestAdapter` (`KotlinTestDiscoverer`, `KotlinTestExecutor`) | VSTest `ITestDiscoverer`/`ITestExecutor` for `.kotlinproj` sources (asset `UnitTestExtension`); live results with outcome, duration, messages, stack trace and per-test output; Debug asks the IDE through the run settings' named pipe to attach |
+| `JvmTestAdapterContract` (Core) | Executor URI, run settings element (debug pipe, script, effective Gradle root and JDK per project), attach request/reply lines |
+| `KotlinTestContainerDiscoverer` / `KotlinTestContainer` | MEF `ITestContainerDiscoverer`: one container per loaded `.kotlinproj` (or the open folder's), file watching marks containers changed |
+| `KotlinTestRunSettings` | MEF `IRunSettingsService`: adds the Vistudio element computed with the IDE's settings |
+| `KotlinTestDebugBridge` | Current-user-only named pipe `vistudio-tests-<devenv pid>`; calls `KotlinDebugCoordinator.AttachAsync` |
+| `KotlinDebugCoordinator.AttachAsync` | DAP `attach` (`type intellij_jvm`, `hostName`, `port`) through the Kotlin server's `start_debug_server` endpoint, same lifecycle as F5 |
+| `JvmRunTestCodeLensProvider` / `JvmDebugTestCodeLensProvider`, `KotlinTestLensRunner` | "Run test(s) / Debug test(s)" lenses on elements with the `Test` trait; in-process Gradle run through the package's shared gate, results in the Kotlin Output pane |
+
+Test Explorer's own compile contracts (`Microsoft.VisualStudio.TestWindow.Interfaces`) are referenced from the installed Visual Studio; `Microsoft.TestPlatform.ObjectModel` is a compile-only NuGet reference. Neither ships in the VSIX.
+
 The remaining sections preserve the original design options and broader acceptance goals. Consult [validation.md](validation.md) for the implemented and tested boundaries.
 
 ## Scope and deliverable

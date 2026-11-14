@@ -126,6 +126,80 @@ namespace Vistudio
                 launchGate.Release();
             }
         }
+
+        /// <summary>
+        /// Attaches the Kotlin/JVM debugger to a JVM that waits on <c>localhost:jvmPort</c>: a Gradle test fork started
+        /// suspended by the test adapter (Test Explorer Debug) or a Debug test lens. The DAP session goes through the same
+        /// server endpoint as F5 with an <c>attach</c> request. Returns null on success, otherwise the error.
+        /// </summary>
+        internal async Task<string?> AttachAsync(string source, int jvmPort, string name, CancellationToken token)
+        {
+            if (jvmPort < 1 || jvmPort > 65535) return "Invalid JVM debug port " + jvmPort + ".";
+            if (!await launchGate.WaitAsync(TimeSpan.FromSeconds(30), token)) return "Another Kotlin debug launch is in progress.";
+            var launched = false;
+            var lease = false;
+            try
+            {
+                source = Path.GetFullPath(source);
+                var workspace = await environment.GetFolderAsync() ?? Path.GetDirectoryName(source)!;
+                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);
+                // The language client loads with the first Kotlin document; the debug endpoint comes from that server.
+                if (!language.IsLoaded && File.Exists(source)) VsShellUtilities.OpenDocument(services, source);
+                for (var waited = 0; !language.IsLoaded; waited += 250)
+                {
+                    if (waited >= 120000) throw new TimeoutException("The Kotlin language client did not load. Check Tools > Options > Kotlin.");
+                    await Task.Delay(250, token);
+                }
+                language.RetainDebugSession();
+                lease = true;
+                using (var startup = CancellationTokenSource.CreateLinkedTokenSource(token))
+                {
+                    startup.CancelAfter(TimeSpan.FromMinutes(3));
+                    var rpc = await language.GetDebugRpcAsync(startup.Token);
+                    var port = await rpc.InvokeWithParameterObjectAsync<int>("workspace/executeCommand",
+                        new { command = "start_debug_server", arguments = new[] { new Uri(workspace.TrimEnd('\\', '/') + Path.DirectorySeparatorChar).AbsoluteUri.TrimEnd('/') } }, startup.Token);
+                    if (port < 1 || port > 65535) throw new InvalidOperationException("Kotlin server returned an invalid DAP port.");
+                    var attach = new JObject
+                    {
+                        ["type"] = "intellij_jvm", ["request"] = "attach", ["name"] = name,
+                        ["hostName"] = "localhost", ["port"] = jvmPort, ["vistudioPort"] = port,
+                    };
+                    await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(startup.Token);
+                    var debugger = services.GetService(typeof(SVsShellDebugger)) as IVsDebugger4 ?? throw new InvalidOperationException("Visual Studio debugger unavailable.");
+                    session?.Dispose();
+                    session = new KotlinDebugLifecycle((IVsDebugger)debugger, language.ReleaseDebugSession);
+                    lease = false;
+                    var target = new VsDebugTargetInfo4
+                    {
+                        dlo = (uint)DEBUG_LAUNCH_OPERATION.DLO_CreateProcess,
+                        bstrExe = name, bstrCurDir = workspace,
+                        bstrOptions = attach.ToString(Formatting.None),
+                        guidLaunchDebugEngine = new Guid(EngineId), fSendToOutputWindow = true
+                    };
+                    environment.Log("Attaching the Kotlin/JVM debugger to " + name + " (test JVM on port " + jvmPort + ").");
+                    debugger.LaunchDebugTargets4(1, new[] { target }, new VsDebugTargetProcessInfo[1]);
+                    launched = true;
+                    return null;
+                }
+            }
+            catch (OperationCanceledException) { return "Attaching the debugger was canceled or the Kotlin server did not start in time."; }
+            catch (Exception e)
+            {
+                environment.Log("Cannot attach the Kotlin debugger: " + e.Message);
+                return e.Message;
+            }
+            finally
+            {
+                if (!launched && session != null)
+                {
+                    await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+                    session.Dispose();
+                    session = null;
+                }
+                if (lease) language.ReleaseDebugSession();
+                launchGate.Release();
+            }
+        }
     }
 
     internal sealed class KotlinDebugLifecycle : IVsDebuggerEvents, IDisposable

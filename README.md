@@ -247,6 +247,18 @@ Requirements and limits:
 
 The [Compose Multiplatform sample](samples/compose-multiplatform) has a Compose module (desktop JVM and Wasm targets) and a plain Kotlin Multiplatform module. See [the performed checks](docs/compose-preview-validation.md).
 
+## Tests in Test Explorer
+
+Kotlin and Java tests of a Kotlin project appear in **Test > Test Explorer** and run with Gradle (the build stays on Gradle; Visual Studio does not compile Kotlin).
+
+- **Discovery** scans the test source folders of each loaded `.kotlinproj` (or the open folder's `vistudio.kotlinproj`): JUnit 5 (`@Test`, `@ParameterizedTest`, `@RepeatedTest`, `@TestFactory`, `@TestTemplate`, `@Nested`), JUnit 4, kotlin.test, TestNG, and Kotest specs (`FunSpec` `test("…")`, `ShouldSpec` `should("…")`, `StringSpec` `"…" { }`; a spec with nested containers is one test). `@Disabled`/`@Ignore`/`xtest` tests are listed and reported as skipped. Saving a source, build script or the project file rediscovers.
+- **Folders and tasks** come from the imported Gradle model: a JVM module's `test` source set runs with `<module>:test`, a suite such as `integrationTest` with its own task, a Multiplatform source set with the test task of every target that compiles it (`commonTest` on jvm, js, wasmJs, mingwX64, ...). Without an import, `src/test` and `src/<name>Test` of the root project are used.
+- **Run All / Run selected** start one Gradle run with `Build/TestRun.gradle` as init script: the selected tests become Gradle test filters, failing tests do not fail the build, and results arrive live with outcome, duration, message, stack trace (frames in your sources are clickable), and each test's standard output. Parameterized invocations appear as results of their test; tests Gradle reports that discovery did not list (dynamic or nested Kotest tests) are added.
+- **Debug selected** runs each JVM test task with one fork that waits for a debugger, then attaches the Kotlin/JVM debugger (the same DAP endpoint as F5) so breakpoints in tests and in the code under test bind. Kotlin/JS, Wasm and Native tests run only; Debug reports them as not debuggable.
+- **Editor lenses**: **Run test | Debug test** above a test function and **Run tests | Debug tests** above a test class run it with Gradle the same way; results go to the Kotlin Output pane (a failure is a clickable `file(line): error:` line). Test Explorer shows only its own runs.
+
+The adapter (`Vistudio.Kotlin.TestAdapter.dll`) is installed with the extension and runs in Visual Studio's test host; it can also be used with `vstest.console.exe <project>.kotlinproj /TestAdapterPath:<extension folder>`. Sample: [samples/kotlin-tests](samples/kotlin-tests) (JUnit 5, JUnit 4, kotlin.test, Kotest and a Java test). See [the performed checks](docs/test-validation.md).
+
 ## CodeLens
 
 Kotlin (`.kt`) and Java (`.java`) files show CodeLens above declarations, as C# does:
@@ -254,6 +266,7 @@ Kotlin (`.kt`) and Java (`.java`) files show CodeLens above declarations, as C# 
 - **N references** above classes, interfaces, objects, functions, properties and constructors. Click to run **Find All References** on the name.
 - **N implementations** above interfaces, abstract/open/sealed classes and abstract/open (or interface) members. Click to run **Go To Implementation**.
 - **Run | Debug** above a JVM entry point (Kotlin top-level `fun main`, Java `public static void main`): the same Gradle build and launch as Ctrl+F5 / F5 on that file.
+- **Run test | Debug test** above a test function and **Run tests | Debug tests** above a test class (see [Tests in Test Explorer](#tests-in-test-explorer)).
 - **overrides Base.member** above a Kotlin `override` or a Java `@Override` member. Click to go to the overridden member. A base in a library shows its type only (it is not opened).
 - **N overrides** instead of "N implementations" above a Kotlin `open` member with a body.
 - **N actuals (js, jvm, …)** above a Kotlin Multiplatform `expect` declaration (click: **Go To Implementation**) and **expect in commonMain** above an `actual` one (click: open the `expect`).

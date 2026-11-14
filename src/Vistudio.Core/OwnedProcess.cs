@@ -21,7 +21,13 @@ namespace Vistudio.Core
         public OwnedProcess(ProcessStartInfo start)
         {
             process = new Process { StartInfo = start, EnableRaisingEvents = true };
-            process.Exited += (_, __) => exited.TrySetResult(process.ExitCode);
+            // Exited can arrive after Dispose when the process ended during construction (the exit code was already taken):
+            // reading ExitCode then throws on a thread-pool thread and would crash the host (Visual Studio's test host too).
+            process.Exited += (_, __) =>
+            {
+                try { exited.TrySetResult(process.ExitCode); }
+                catch (InvalidOperationException) { exited.TrySetResult(-1); }
+            };
             try
             {
                 if (!process.Start()) throw new InvalidOperationException("Could not start " + start.FileName);

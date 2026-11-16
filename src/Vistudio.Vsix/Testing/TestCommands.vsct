@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Commands of TestsPackage: Run Tests on a source file (Solution Explorer item and editor context menus) and Cancel Tests. -->
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable">
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+  <Include href="KnownImageIds.vsct" />
+  <Commands package="guidTestsPackage">
+    <Groups>
+      <Group guid="guidTestCommands" id="ItemGroup" priority="0x0110"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_ITEMNODE" /></Group>
+      <Group guid="guidTestCommands" id="EditorGroup" priority="0x0110"><Parent guid="guidSHLMainMenu" id="IDM_VS_CTXT_CODEWIN" /></Group>
+    </Groups>
+    <Buttons>
+      <Button guid="guidTestCommands" id="RunFileTests" priority="0x0100" type="Button">
+        <Parent guid="guidTestCommands" id="ItemGroup" />
+        <Icon guid="ImageCatalogGuid" id="RunTest" /><CommandFlag>IconIsMoniker</CommandFlag><CommandFlag>DefaultInvisible</CommandFlag><CommandFlag>DynamicVisibility</CommandFlag><CommandFlag>TextChanges</CommandFlag>
+        <Strings><ButtonText>Run Tests</ButtonText><CanonicalName>.Vistudio.RunFileTests</CanonicalName><LocCanonicalName>.Vistudio.RunFileTests</LocCanonicalName></Strings>
+      </Button>
+      <Button guid="guidTestCommands" id="CancelTests" priority="0x0110" type="Button">
+        <Parent guid="guidTestCommands" id="ItemGroup" />
+        <Icon guid="ImageCatalogGuid" id="Stop" /><CommandFlag>IconIsMoniker</CommandFlag><CommandFlag>DefaultInvisible</CommandFlag><CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Cancel Tests</ButtonText><CanonicalName>.Vistudio.CancelTests</CanonicalName><LocCanonicalName>.Vistudio.CancelTests</LocCanonicalName></Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+  <CommandPlacements>
+    <CommandPlacement guid="guidTestCommands" id="RunFileTests" priority="0x0100"><Parent guid="guidTestCommands" id="EditorGroup" /></CommandPlacement>
+    <CommandPlacement guid="guidTestCommands" id="CancelTests" priority="0x0110"><Parent guid="guidTestCommands" id="EditorGroup" /></CommandPlacement>
+  </CommandPlacements>
+  <Symbols>
+    <GuidSymbol name="guidTestsPackage" value="{1a3d05ad-f92a-477a-b6a2-d3e8584de674}" />
+    <GuidSymbol name="guidTestCommands" value="{c424e04b-4596-4b72-808e-bc9bf7ebb5e9}">
+      <IDSymbol name="ItemGroup" value="0x1000" /><IDSymbol name="EditorGroup" value="0x1001" />
+      <IDSymbol name="RunFileTests" value="0x0100" /><IDSymbol name="CancelTests" value="0x0101" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

@@ -29,6 +29,17 @@
     <PackageReference Include="Microsoft.VisualStudio.Extensibility.Build" Version="18.12.1606" />
     <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="18.12.1606" PrivateAssets="all" />
     <ProjectReference Include="../Vistudio.Core/Vistudio.Core.csproj" />
+    <!-- Test Explorer: the container discoverer runs in-process, the adapter in the test host. The test window contracts come
+         from the installed Visual Studio, the test platform object model from Microsoft's package; both are compile-only. -->
+    <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="17.14.1" ExcludeAssets="runtime" PrivateAssets="all" />
+    <Reference Include="Microsoft.VisualStudio.TestWindow.Interfaces">
+      <HintPath>$(VsInstallRoot)\Common7\IDE\CommonExtensions\Microsoft\TestWindow\Microsoft.VisualStudio.TestWindow.Interfaces.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <ProjectReference Include="../Vistudio.TestAdapter/Vistudio.TestAdapter.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <IncludeOutputGroupsInVSIX>BuiltProjectOutputGroup</IncludeOutputGroupsInVSIX>
+    </ProjectReference>
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Design" />
@@ -46,6 +57,8 @@
     <VSCTCompile Include="Dart/DartCommands.vsct" ResourceName="DartMenus.ctmenu" />
     <!-- Vistudio Diagnostics window command: own menu resource for DiagnosticsPackage (T71). -->
     <VSCTCompile Include="Diagnostics/DiagnosticsCommands.vsct" ResourceName="DiagnosticsMenus.ctmenu" />
+    <!-- Run Tests / Cancel Tests on source files: own menu resource for TestsPackage. -->
+    <VSCTCompile Include="Testing/TestCommands.vsct" ResourceName="TestMenus.ctmenu" />
     <Content Include="Grammars/Dart.tmLanguage.json" IncludeInVSIX="true" />
     <Content Include="Registration/DartFiles.pkgdef" IncludeInVSIX="true"><Link>DartFiles.pkgdef</Link></Content>
     <Content Include="Registration/DartDebugAdapter.pkgdef" IncludeInVSIX="true"><Link>DartDebugAdapter.pkgdef</Link></Content>

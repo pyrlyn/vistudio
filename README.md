@@ -431,6 +431,10 @@ Actions always name the tools of the file or workspace (`mise upgrade node ninja
 
 Checks: `Vistudio.Tests.exe --mise` (also in the default run without the live part) covers config names and workspace detection, the tool locator on TOML (`[tools]`, quoted keys, inline tables, `[tools.<name>]`, dotted keys) and `.tool-versions`, the report merge (in-range and latest updates, missing tools, several versions, legacy array output, update-check failure), untrusted-config and error messages, command lines and quoting, and settings; then live checks against the installed mise.exe in a temp folder: the untrusted config is reported, versions are read with the folder trusted only through `MISE_TRUSTED_CONFIG_PATHS`, and the folder is still untrusted afterwards (no install runs: `mise install`, even `--dry-run`, records such configs in mise's trust store).
 
+## Tests for Zig, Rust, Dart, Kotlin, C and C++
+
+Test Explorer lists and runs the tests of open Zig, Rust, Dart, Kotlin, C and C++ projects (project > file > suite > test, with outcome, time, output and a link to the failing line). Run Test / Debug Test lenses sit above each test, and Run Tests is on the context menu of source files and projects. The runner is the project's own: zig test / zig build test, cargo test or cargo nextest, dart test or flutter test, Gradle with JUnit, CTest or the Check, CMocka, GoogleTest or Catch2 program. Tools > Options > Vistudio > Tests turns each language on or off and fixes the runner and its path; Automatic detects it from build.zig, Cargo.toml, pubspec.yaml, the Gradle build or the C/C++ build files and shows the result as Detected runner. With rust-analyzer running, a Rust file's tests come from its runnables. Details, detection rules and limits: [docs/test-runners.md](docs/test-runners.md).
+
 ## Design and validation
 
 - [Architecture, SDK extension points, and acceptance criteria](docs/architecture.md)

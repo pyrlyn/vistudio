@@ -146,6 +146,13 @@ namespace Vistudio
         {
             await JoinableTaskFactory.SwitchToMainThreadAsync();
             var project = SelectedProject() ?? throw new InvalidOperationException("Select a Kotlin project in Solution Explorer.");
+            // Run Tests goes through the JUnit test runner (Gradle --tests, per-test results and Error List) while it is on.
+            if (operation == "test" && Core.Testing.TestSettings.LoadGlobal().For(Core.Testing.TestLanguages.Kotlin).Enabled)
+            {
+                if (await GetServiceAsync(typeof(Microsoft.VisualStudio.ComponentModelHost.SComponentModel)) is Microsoft.VisualStudio.ComponentModelHost.IComponentModel model)
+                    await model.GetService<Testing.TestService>().RunProjectAsync(project.FilePath);
+                return true;
+            }
             return await BeginBuildAsync(operation, default, new ProjectBuildRequest(project.FilePath, null, solutionBuild: false));
         }
 

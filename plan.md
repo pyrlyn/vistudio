@@ -7,7 +7,7 @@ Kotlin syntax highlighting, external LSP integration, Gradle builds, and JVM deb
 | T12 | in progress | P1 | 5 | 90% | OpenAI / GPT-6 |
 | T22 | in progress | P1 | 5 | 95% | Anthropic / Claude Opus 5.5 |
 | T30 | in progress | P1 | 4 | 85% | Anthropic / Claude Opus 5.5 |
-| T34 | in progress | P1 | 5 | 15% | Anthropic / Claude Opus 5.5 |
+| T34 | in progress | P1 | 5 | 80% | Anthropic / Claude Opus 5.5 |
 | T35 | in progress | P1 | 4 | 85% | Anthropic / Claude Opus 5.5 |
 | T36 | in progress | P1 | 4 | 5% | Anthropic / Claude Opus 5.5 |
 | T38 | in progress | P2 | 3 | 70% | Anthropic / Claude Opus 5.5 |
@@ -350,6 +350,8 @@ Execution plan (does not edit `KotlinDebugCoordinator.cs` or `KotlinLaunchTarget
 4. VSIX: discovery through the server commands plus the scanner; Test Explorer container discovery for `.kotlinproj` and Open Folder, adapter execution through Gradle with live results; Debug sends "attach to port N" to the package, which starts the Kotlin debugger with a DAP attach; editor "Run | Debug" lenses above tests; non-JVM targets: Debug reports "debugging not supported".
 5. Sample `samples/kotlin-tests` (JUnit 5, JUnit 4, kotlin.test, Kotest; passing, failing, skipped, parameterized, nested); KMP tests in `samples/kotlin-multiplatform` coordinated with T21.
 6. Tests: model/mapping/scanner/parser/command unit tests; real Gradle runs of the samples; native Visual Studio check of Test Explorer Run/Debug, breakpoint stop and lenses. Record evidence in `docs/test-validation.md`; update README, architecture and toolchain docs.
+
+Status (2026-11-14, branch `t34-test-explorer`): the creator approved the packages, the lens approach and the sample's test dependencies. Steps 2-6 are implemented, except the native Visual Studio check. Differences from the plan: discovery is the lexical scanner only (the server's `intellij.jvm.discoverTestsInFile` would need the IDE's LSP connection from the out-of-process adapter); Test Explorer's contracts are referenced from the installed Visual Studio instead of the nuget.org package (a third-party repackage); KMP tests are covered by unit checks of task selection, not by a real KMP run; editor lenses run in-process with results in the Kotlin Output pane (Test Explorer shows only its own runs). Verified: `--testing` unit checks, the real Gradle run of `samples/kotlin-tests` (run all, filtered run, and a debug run whose suspended JVM accepted a JDWP handshake and resumed), and the adapter in Visual Studio's own test host through `vstest.console.exe` (discovery and Run All with live results). Found and fixed while testing: a handler exception (VSTest rejects empty messages) stopped reading Gradle's output and hung the run; JDK 9+ frames (`app//`) were not linked; Gradle names parameterized invocations `method(Type)[n]`. Remaining: the native check in Visual Studio (Test Explorer tree, Run/Debug, breakpoint stop through the Kotlin language server, lenses), a real Kotlin Multiplatform test run, and the evidence that the DAP `attach` request (`type intellij_jvm`) works with Kotlin LSP 271 (no language server is installed on this machine). Evidence: `docs/test-validation.md`.
 
 ### T22. Compose Multiplatform @Preview window
 

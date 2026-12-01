@@ -29,6 +29,8 @@ internal static class Program
         if (args.Length == 4 && args[0] == "--compose-live") return await ComposeLivePreviewTests.RunLiveAsync(args[1], args[2], args[3]);
         if (args.Length == 4 && args[0] == "--kotlin-targets") return await KotlinTargetsIntegration.RunAsync(args[1], args[2], args[3]);
         if (args.Length == 3 && args[0] == "--templates") return TemplateTests.Generate(args[1], args[2]);
+        // Real Gradle test runs of samples/kotlin-tests (T34): --kotlin-tests <sample> <TestRun.gradle> [<JAVA_HOME>]
+        if ((args.Length == 3 || args.Length == 4) && args[0] == "--kotlin-tests") return await JvmTestingTests.RunIntegrationAsync(args[1], args[2], args.Length == 4 ? args[3] : "");
         if (args.Length == 2 && args[0] == "--etw-emit") return EtwTests.Emit(int.Parse(args[1]));
         if (args.Length == 1 && args[0] == "--etw")
         {
@@ -251,6 +253,22 @@ internal static class Program
                     (live.Count == 0 ? ", live parts skipped" : ", live: " + string.Join(", ", live)) + ").");
                 return failures.Count == 0 ? 0 : 1;
             }
+            if (args.Length >= 1 && args[0] == "--testing")
+            {
+                // Test runners for Zig, Rust, Dart, Kotlin, C and C++: unit checks, then integration runs on minimal sample
+                // projects with the toolchains found on this machine. Optional second argument: comma-separated live
+                // stages (zig, rust, dart, flutter, kotlin, c, cpp), "none" for unit checks only; default all.
+                var failures = new System.Collections.Generic.List<string>();
+                Action<bool, string> collect = (condition, message) => { assertions++; if (!condition) failures.Add(message); };
+                JvmTestingTests.Run(Path.Combine(root, "jvm-testing"), collect);
+                TestingTests.Run(Path.Combine(root, "testing"), collect);
+                Console.WriteLine("Unit checks: " + assertions + " assertions, " + failures.Count + " failed.");
+                var stages = args.Length > 1 ? args[1] : "all";
+                var live = stages == "none" ? (System.Collections.Generic.IReadOnlyList<string>)Array.Empty<string>() : await TestingTests.RunLiveAsync(Path.Combine(root, "testing-live"), collect, stages);
+                foreach (var failure in failures) Console.WriteLine("FAIL: " + failure);
+                Console.WriteLine((failures.Count == 0 ? "PASS: " : "FAIL: " + failures.Count + " of ") + assertions + " assertions (test runners" + (live.Count == 0 ? "" : "; live: " + string.Join(", ", live)) + ").");
+                return failures.Count == 0 ? 0 : 1;
+            }
             if (args.Length == 1 && args[0] == "--codelens")
             {
                 // Reports every failing CodeLens check, not only the first one.
@@ -284,6 +302,7 @@ internal static class Program
             MiseTests.Run(root, Check);
             BazelTests.Run(Path.Combine(root, "bazel"), Check);
             HotReloadTests.Run(Path.Combine(root, "hot-reload"), Check);
+            TestingTests.Run(Path.Combine(root, "testing"), Check);
             await ProjectFileTests.RunAsync(root, Check);
             ProjectTreeTests.Run(root, Check);
             KotlinTargetTests.Run(root, Check);
@@ -291,6 +310,7 @@ internal static class Program
             ProjectSettingsTests.Run(root, Check);
             WorkspaceSettingsTests.Run(Path.Combine(root, "workspace-settings"), Check);
             TemplateTests.Run(Path.Combine(root, "templates"), Check);
+            JvmTestingTests.Run(Path.Combine(root, "jvm-testing"), Check);
             await GradleModelTests.RunAsync(root, Check);
             await MultiplatformTests.RunAsync(root, Check);
             if (args.Length == 1 && args[0] == "--target-features")

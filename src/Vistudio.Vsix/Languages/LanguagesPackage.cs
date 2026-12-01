@@ -316,19 +316,28 @@ namespace Vistudio.Languages
             var command = new OleMenuCommand((_, __) =>
             {
                 ThreadHelper.ThrowIfNotOnUIThread();
-                if (SelectedLanguageProject() is LanguageProjectNode project) RunProjectCommand(project.Metadata, operation);
+                if (!(SelectedLanguageProject() is LanguageProjectNode project)) return;
+                // Zig, Rust, Dart, C and C++ tests go through the test runner (per-test results, Error List, Test
+                // Explorer's runner); the project's Test command stays for other languages and when Run Tests is off.
+                if (operation == "test" && UsesTestRunner(project.Metadata))
+                    JoinableTaskFactory.RunAsync(() => GetMefService<Testing.TestService>().RunProjectAsync(project.Metadata.FilePath)).FileAndForget("Vistudio/Tests/RunProject");
+                else RunProjectCommand(project.Metadata, operation);
             }, new CommandID(PackageNodes.Commands, id));
             command.BeforeQueryStatus += (_, __) =>
             {
                 ThreadHelper.ThrowIfNotOnUIThread();
                 var project = SelectedLanguageProject();
-                var configured = project != null && project.Metadata.Get(operation == "run" ? "RunCommand" : "TestCommand").Length != 0;
+                var configured = project != null && (project.Metadata.Get(operation == "run" ? "RunCommand" : "TestCommand").Length != 0 || operation == "test" && UsesTestRunner(project.Metadata));
                 command.Visible = project != null;
                 command.Enabled = configured && running == null;
                 if (project != null) command.Text = (operation == "run" ? "Run " : "Run Tests in ") + project.Name;
             };
             service.AddCommand(command);
         }
+
+        /// <summary>The project's language has a test runner and Run Tests is on for it (Tools &gt; Options &gt; Vistudio &gt; Tests).</summary>
+        private static bool UsesTestRunner(LanguageProjectFile project) =>
+            Core.Testing.TestLanguages.All.Contains(project.Language.Id) && Core.Testing.TestSettings.LoadGlobal().For(project.Language.Id).Enabled;
 
         private string? lastUnknownSelection;
 

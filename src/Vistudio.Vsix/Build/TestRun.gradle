@@ -1,0 +1,81 @@
+// Vistudio test runs (Test Explorer and editor Run | Debug lenses). Applied as an init script by Vistudio only.
+// Every test task in the task graph (JVM Test, Kotlin/JS, Wasm and Native test tasks) gets:
+//  - the filters from VISTUDIO_TEST_FILTERS (one Gradle test pattern per line; empty runs all tests),
+//  - a listener that prints one structured line per test start, finish and output (see GradleTestProtocol.cs),
+//  - ignoreFailures and no up-to-date check, so failing tests are results, not build failures, and tests always run.
+// With VISTUDIO_TEST_DEBUG_PORT, JVM Test tasks run in one fork that waits for a debugger on localhost:<port>.
+import org.gradle.api.tasks.testing.AbstractTestTask
+import org.gradle.api.tasks.testing.Test
+import org.gradle.api.tasks.testing.TestDescriptor
+import org.gradle.api.tasks.testing.TestListener
+import org.gradle.api.tasks.testing.TestOutputEvent
+import org.gradle.api.tasks.testing.TestOutputListener
+import org.gradle.api.tasks.testing.TestResult
+
+def vistudioFilters = (System.getenv('VISTUDIO_TEST_FILTERS') ?: '').split('\n').collect { it.trim() }.findAll { it }
+def vistudioDebugPort = (System.getenv('VISTUDIO_TEST_DEBUG_PORT') ?: '').trim()
+
+def vistudioEscape = { value ->
+    value == null ? '' : value.toString().replace('\\', '\\\\').replace('\t', '\\t').replace('\r', '\\r').replace('\n', '\\n')
+}
+
+// The parent is a test (parameterized method, Kotest container) rather than the class suite when it has its own name.
+def vistudioParent = { TestDescriptor descriptor ->
+    def parent = descriptor.parent
+    parent != null && parent.className != null && parent.name != parent.className ? parent : null
+}
+
+def vistudioLine = { String event, String taskPath, TestDescriptor descriptor, TestResult result ->
+    def parent = vistudioParent(descriptor)
+    def exception = result?.exception
+    def stack = ''
+    if (exception != null) {
+        def writer = new StringWriter()
+        exception.printStackTrace(new PrintWriter(writer))
+        stack = writer.toString()
+    }
+    def fields = [event, taskPath, descriptor.className, descriptor.name, descriptor.displayName,
+        parent?.className, parent?.name, result?.resultType?.name(), result?.startTime ?: 0, result?.endTime ?: 0,
+        exception?.toString(), stack]
+    println 'VISTUDIO_TEST\t' + fields.collect { vistudioEscape(it) }.join('\t')
+}
+
+gradle.taskGraph.whenReady { graph ->
+    graph.allTasks.findAll { it instanceof AbstractTestTask }.each { AbstractTestTask task ->
+        def taskPath = task.path
+        task.ignoreFailures = true
+        task.outputs.upToDateWhen { false }
+        if (!vistudioFilters.isEmpty()) {
+            task.filter.failOnNoMatchingTests = false
+            vistudioFilters.each { task.filter.includeTestsMatching(it) }
+        }
+        task.addTestListener(new TestListener() {
+            void beforeSuite(TestDescriptor suite) {}
+            void afterSuite(TestDescriptor suite, TestResult result) {}
+            void beforeTest(TestDescriptor test) { vistudioLine('started', taskPath, test, null) }
+            void afterTest(TestDescriptor test, TestResult result) { vistudioLine('finished', taskPath, test, result) }
+        })
+        task.addTestOutputListener(new TestOutputListener() {
+            void onOutput(TestDescriptor test, TestOutputEvent output) {
+                if (test.className == null) return
+                def text = output.message
+                if (text.endsWith('\n')) text = text.substring(0, text.length() - 1)
+                if (text.endsWith('\r')) text = text.substring(0, text.length() - 1)
+                println 'VISTUDIO_TEST_OUT\t' + [taskPath, test.className, test.name, output.destination.name(), text].collect { vistudioEscape(it) }.join('\t')
+            }
+        })
+        if (vistudioDebugPort && task instanceof Test) {
+            def port = vistudioDebugPort as int
+            task.maxParallelForks = 1
+            task.forkEvery = 0
+            task.debugOptions { options ->
+                options.enabled.set(true)
+                options.port.set(port)
+                options.server.set(true)
+                options.suspend.set(true)
+                try { options.host.set('localhost') } catch (MissingPropertyException ignored) { }
+            }
+            task.doFirst { println 'VISTUDIO_TEST_DEBUG\t' + vistudioEscape(taskPath) + '\t' + port }
+        }
+    }
+}

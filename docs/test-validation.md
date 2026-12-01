@@ -1,5 +1,7 @@
 # Test Explorer and test lenses validation (T34)
 
+> **Merged adapter.** The checks below were performed (2026-11-14) with the standalone `Vistudio.Kotlin.TestAdapter.dll`. The adapter was later merged with the one for Zig, Rust, Dart, C and C++ into `Vistudio.TestAdapter.dll` (same Kotlin/Java discovery, Gradle run and debugger attach code, now behind one discoverer and one executor), and the checks that need Windows, Visual Studio and a JDK have not been repeated since the merge.
+
 Date: 2026-11-14. Machine: Windows 11 (x64 emulation on ARM64), Visual Studio Community 2026 18.12.12405.243 with VSTest 18.12.0, Temurin JDK 21.0.12, Gradle 8.14.7 (sample wrapper), Kotlin 2.4.21. No Kotlin language server, JDT LS, Zig, mise or Python is installed on this machine. The shell had `NoDefaultCurrentDirectoryInExePath=1` set during every run below.
 
 ## Performed
@@ -34,7 +36,7 @@ Date: 2026-11-14. Machine: Windows 11 (x64 emulation on ARM64), Visual Studio Co
 
 ### Package and builds
 
-- VSIX (Debug and Release) builds without new warnings; `verify-vsix.ps1` passes and now also requires `Build/TestRun.gradle`, `Vistudio.Kotlin.TestAdapter.dll` as a `UnitTestExtension` asset and `Vistudio.Core.dll`; `.vsextension/extension.json` lists `JvmRunTestCodeLensProvider` and `JvmDebugTestCodeLensProvider`; no `Microsoft.VisualStudio.*` assembly ships.
+- VSIX (Debug and Release) builds without new warnings; `verify-vsix.ps1` passes and now also requires `Build/TestRun.gradle`, `Vistudio.TestAdapter.dll` as a `UnitTestExtension` asset and `Vistudio.Core.dll`; `.vsextension/extension.json` lists `JvmRunTestCodeLensProvider` and `JvmDebugTestCodeLensProvider`; no `Microsoft.VisualStudio.*` assembly ships.
 - Full default unit run: 1145 assertions, four consecutive runs clean after fixing a pre-existing race in `OwnedProcess` (its `Exited` handler read `ExitCode` after `Dispose` and printed an unhandled exception at exit in about every second run, also on the unchanged code).
 
 ## Not verified

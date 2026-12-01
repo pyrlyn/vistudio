@@ -10,7 +10,7 @@ using Vistudio.Core.Testing;
 namespace Vistudio.TestAdapter
 {
     /// <summary>Conversion between scanned tests and VSTest test cases, and the project of a container.</summary>
-    internal static class KotlinTestCases
+    internal static class JvmTestCases
     {
         internal static readonly Uri Executor = new Uri(JvmTestAdapterContract.ExecutorUri);
 

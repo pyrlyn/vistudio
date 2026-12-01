@@ -10,6 +10,7 @@ using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 using Microsoft.VisualStudio.TestPlatform.ObjectModel.Adapter;
 using Microsoft.VisualStudio.TestPlatform.ObjectModel.Logging;
 using Vistudio.Core.Testing;
+using TestOutcome = Microsoft.VisualStudio.TestPlatform.ObjectModel.TestOutcome;
 
 namespace Vistudio.TestAdapter
 {
@@ -17,9 +18,9 @@ namespace Vistudio.TestAdapter
     /// Runs Kotlin and Java tests with Gradle (Build/TestRun.gradle) and reports results live: outcome, duration,
     /// message, stack trace with source links and per-test output. Debug (Test Explorer "Debug") runs each JVM test task
     /// with a suspended JDWP server and asks Visual Studio, through the run settings' pipe, to attach the Kotlin debugger.
+    /// <see cref="LanguageTestExecutor"/> hands the Kotlin containers and test cases to it.
     /// </summary>
-    [ExtensionUri(JvmTestAdapterContract.ExecutorUri)]
-    public sealed class KotlinTestExecutor : ITestExecutor
+    internal sealed class JvmTestExecution
     {
         private CancellationTokenSource? cancellation;
 
@@ -68,7 +69,7 @@ namespace Vistudio.TestAdapter
         private static string ScriptPath(string fromSettings)
         {
             if (fromSettings.Length != 0 && File.Exists(fromSettings)) return fromSettings;
-            var local = Path.Combine(Path.GetDirectoryName(typeof(KotlinTestExecutor).Assembly.Location)!, "Build", "TestRun.gradle");
+            var local = Path.Combine(Path.GetDirectoryName(typeof(JvmTestExecution).Assembly.Location)!, "Build", "TestRun.gradle");
             if (File.Exists(local)) return local;
             throw new FileNotFoundException("The Vistudio Gradle test script is missing; reinstall the extension.", local);
         }
@@ -76,15 +77,15 @@ namespace Vistudio.TestAdapter
         private static async Task RunContainerAsync(IFrameworkHandle handle, bool debug, (string Pipe, string Script, IReadOnlyList<JvmTestProjectSettings> Projects) settings,
             string container, IReadOnlyList<TestCase>? selected, CancellationToken token)
         {
-            var (project, javaHome) = KotlinTestCases.LoadProject(container, settings.Projects, handle);
+            var (project, javaHome) = JvmTestCases.LoadProject(container, settings.Projects, handle);
             var script = ScriptPath(settings.Script);
             var discovered = JvmTestScanner.TestCases(project.Discover(message => handle.SendMessage(TestMessageLevel.Warning, message)));
             // Selected test cases (keyed by their Gradle filter), or every discovered test for "Run All".
             var cases = new Dictionary<string, TestCase>(StringComparer.Ordinal);
             var tests = new List<JvmTest>();
-            foreach (var testCase in selected ?? discovered.Select(t => KotlinTestCases.Create(t, container)).ToList())
+            foreach (var testCase in selected ?? discovered.Select(t => JvmTestCases.Create(t, container)).ToList())
             {
-                var test = KotlinTestCases.ToTest(testCase);
+                var test = JvmTestCases.ToTest(testCase);
                 if (cases.ContainsKey(test.Filter)) continue;
                 cases[test.Filter] = testCase;
                 tests.Add(test);
@@ -169,8 +170,8 @@ namespace Vistudio.TestAdapter
             var match = matcher.Match(e);
             TestCase testCase;
             if (match != null && cases.TryGetValue(match.Value.Test.Filter, out var known)) testCase = known;
-            else if (match != null) testCase = KotlinTestCases.Create(match.Value.Test, container);
-            else testCase = KotlinTestCases.CreateDynamic(e, container, project);
+            else if (match != null) testCase = JvmTestCases.Create(match.Value.Test, container);
+            else testCase = JvmTestCases.CreateDynamic(e, container, project);
             var invocation = match?.Invocation == true;
             if (e.Kind == GradleTestEventKind.Started)
             {

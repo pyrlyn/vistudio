@@ -24,7 +24,8 @@ namespace Vistudio.Core.Testing
     /// </summary>
     public static class JvmTestAdapterContract
     {
-        public const string ExecutorUri = "executor://vistudio/kotlin-gradle/v1";
+        /// <summary>The one executor of the test adapter: it runs the tests of every language (Kotlin and Java through Gradle, the others through their runners).</summary>
+        public const string ExecutorUri = "executor://vistudio/languages/tests/v1";
         public const string ContainerExtension = ".kotlinproj";
         public const string RunSettingsName = "VistudioTests";
 

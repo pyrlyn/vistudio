@@ -40,6 +40,7 @@ Not yet implemented: Native/JS/Wasm debug adapters, Android device management, a
 - [User guide](docs/user-guide.md): language features, debugging, previews, Java, Zig, Dart/Flutter, Bazel and mise.
 - [Feature matrix](docs/feature-matrix.md)
 - [Architecture](docs/architecture.md)
+- [Tests in Test Explorer](docs/user-guide.md#tests-in-test-explorer): Kotlin, Java, Zig, Rust, Dart, C and C++; [test runners](docs/test-runners.md)
 - Validation notes for individual features live under [docs/](docs/).
 
 ## Design and validation

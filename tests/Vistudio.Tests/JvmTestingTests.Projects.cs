@@ -7,7 +7,7 @@ using Vistudio.Core;
 using Vistudio.Core.Projects;
 using Vistudio.Core.Testing;
 
-internal static partial class TestingTests
+internal static partial class JvmTestingTests
 {
     private static XElement Item(string kind, string include, params (string, string)[] values) =>
         new XElement(kind, new XAttribute("Include", include), values.Select(v => new XElement(v.Item1, v.Item2)));

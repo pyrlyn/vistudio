@@ -10,24 +10,25 @@ namespace Vistudio.TestAdapter
     /// <summary>
     /// Lists the tests of a Kotlin project (.kotlinproj container from Visual Studio's container discoverer) by scanning
     /// its test source folders: JUnit 5, JUnit 4, kotlin.test, TestNG and Kotest, in Kotlin and Java. No Gradle run.
+    /// <see cref="LanguageTestDiscoverer"/> hands the Kotlin containers to it.
     /// </summary>
-    [FileExtension(JvmTestAdapterContract.ContainerExtension)]
-    [DefaultExecutorUri(JvmTestAdapterContract.ExecutorUri)]
-    public sealed class KotlinTestDiscoverer : ITestDiscoverer
+    internal static class JvmTestDiscovery
     {
-        public void DiscoverTests(IEnumerable<string> sources, IDiscoveryContext discoveryContext, IMessageLogger logger, ITestCaseDiscoverySink discoverySink)
+        internal static bool IsContainer(string source) => source.EndsWith(JvmTestAdapterContract.ContainerExtension, StringComparison.OrdinalIgnoreCase);
+
+        internal static void Discover(IEnumerable<string> sources, IDiscoveryContext discoveryContext, IMessageLogger logger, ITestCaseDiscoverySink discoverySink)
         {
             var settings = JvmTestAdapterContract.ReadRunSettings(discoveryContext?.RunSettings?.SettingsXml).Projects;
             foreach (var source in sources)
             {
-                if (!source.EndsWith(JvmTestAdapterContract.ContainerExtension, StringComparison.OrdinalIgnoreCase)) continue;
+                if (!IsContainer(source)) continue;
                 try
                 {
-                    var (project, _) = KotlinTestCases.LoadProject(source, settings, logger);
+                    var (project, _) = JvmTestCases.LoadProject(source, settings, logger);
                     var count = 0;
                     foreach (var test in JvmTestScanner.TestCases(project.Discover(message => logger.SendMessage(TestMessageLevel.Warning, message))))
                     {
-                        discoverySink.SendTestCase(KotlinTestCases.Create(test, source));
+                        discoverySink.SendTestCase(JvmTestCases.Create(test, source));
                         count++;
                     }
                     logger.SendMessage(TestMessageLevel.Informational, "Kotlin tests: " + count + " tests in " + source);

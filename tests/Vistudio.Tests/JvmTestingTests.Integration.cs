@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Vistudio.Core.Testing;
 
-internal static partial class TestingTests
+internal static partial class JvmTestingTests
 {
     /// <summary>
     /// Real Gradle run of samples/kotlin-tests through Build/TestRun.gradle: run all, a filtered run, and a debug run

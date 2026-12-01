@@ -16,7 +16,7 @@ namespace Vistudio
 {
     /// <summary>
     /// Gives Test Explorer one test container per Kotlin project: every loaded .kotlinproj, plus the vistudio.kotlinproj of
-    /// an open folder. The out-of-process adapter (Vistudio.Kotlin.TestAdapter) discovers and runs the tests of each
+    /// an open folder. The out-of-process adapter (Vistudio.TestAdapter) discovers and runs the tests of each
     /// container. Source, build-script and project-file changes under a project mark its container changed, so Test
     /// Explorer discovers it again.
     /// </summary>

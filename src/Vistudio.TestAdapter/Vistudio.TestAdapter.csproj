@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- VSTest adapter for Kotlin/Java tests run through Gradle (T34). Loaded by Visual Studio's test host from the VSIX
+       (asset type UnitTestExtension); the host supplies the test platform object model, so it is a compile-only reference. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Vistudio.Kotlin.TestAdapter</AssemblyName>
+    <RootNamespace>Vistudio.TestAdapter</RootNamespace>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.TestPlatform.ObjectModel" Version="17.14.1" ExcludeAssets="runtime" PrivateAssets="all" />
+    <ProjectReference Include="../Vistudio.Core/Vistudio.Core.csproj" />
+  </ItemGroup>
+</Project>

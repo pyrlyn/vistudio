@@ -106,6 +106,26 @@ namespace Vistudio.Core
         }
 
         /// <summary>
+        /// Runs test tasks with <c>Build/TestRun.gradle</c>: filters (one Gradle test pattern per line), structured result
+        /// lines and, with <paramref name="debugPort"/>, a suspended JDWP server in the JVM test fork. Filters travel in the
+        /// environment, so test names with spaces or quotes never reach the command line.
+        /// </summary>
+        public static ProcessStartInfo CreateTest(string root, string javaHome, string script, IEnumerable<string> tasks, IEnumerable<string> filters, int? debugPort)
+        {
+            var taskList = ParseTasks(string.Join(" ", tasks));
+            var filterList = filters.Select(f => (f ?? "").Trim()).Where(f => f.Length != 0).Distinct(StringComparer.Ordinal).ToList();
+            if (filterList.Any(f => f.Any(c => char.IsControl(c)))) throw new ArgumentException("Test filters cannot contain control characters.");
+            var joined = string.Join("\n", filterList);
+            if (joined.Length > 30000) throw new ArgumentException("Too many test filters for one Gradle run.");
+            if (debugPort.HasValue && (debugPort < 1 || debugPort > 65535)) throw new ArgumentOutOfRangeException(nameof(debugPort));
+            var start = CreateInitScript(root, javaHome, script, "--continue " + string.Join(" ", taskList));
+            start.EnvironmentVariables["VISTUDIO_TEST_FILTERS"] = joined;
+            start.EnvironmentVariables["VISTUDIO_TEST_DEBUG_PORT"] = debugPort?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "";
+            return start;
+        }
+
+
+        /// <summary>
         /// Runs one task an init script registers: wrapper through cmd.exe, no configuration cache and no
         /// configure-on-demand (the script must see every project), no daemon left behind. Paths for the script go in
         /// environment variables, never on the command line.

@@ -82,6 +82,69 @@ namespace Vistudio
         }
     }
 
+    [VisualStudioContribution]
+    internal sealed class JvmRunTestCodeLensProvider : ExtensionPart, ICodeLensProvider
+    {
+        public TextViewExtensionConfiguration TextViewExtensionConfiguration => new()
+        {
+            AppliesTo = new[] { DocumentFilter.FromDocumentType("text") },
+        };
+
+        public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Run Kotlin or Java test") { Priority = 11 };
+
+        public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken token)
+        {
+            var element = JvmCodeElement.TryParse(codeElement, codeElementContext);
+            return Task.FromResult<CodeLens?>(element == null || !element.Element.Has(CodeDeclarationTraits.Test) ? null : new JvmTestCodeLens(element, debug: false));
+        }
+    }
+
+    [VisualStudioContribution]
+    internal sealed class JvmDebugTestCodeLensProvider : ExtensionPart, ICodeLensProvider
+    {
+        public TextViewExtensionConfiguration TextViewExtensionConfiguration => new()
+        {
+            AppliesTo = new[] { DocumentFilter.FromDocumentType("text") },
+        };
+
+        public CodeLensProviderConfiguration CodeLensProviderConfiguration => new("Debug Kotlin or Java test") { Priority = 21 };
+
+        public Task<CodeLens?> TryCreateCodeLensAsync(CodeElement codeElement, CodeElementContext codeElementContext, CancellationToken token)
+        {
+            var element = JvmCodeElement.TryParse(codeElement, codeElementContext);
+            return Task.FromResult<CodeLens?>(element == null || !element.Element.Has(CodeDeclarationTraits.Test) ? null : new JvmTestCodeLens(element, debug: true));
+        }
+    }
+
+    /// <summary>"Run test" / "Debug test" (or "… tests" above a test class): a Gradle run of the test under the lens.</summary>
+    internal sealed class JvmTestCodeLens : InvokableCodeLens
+    {
+        private readonly JvmCodeElement element;
+        private readonly bool debug;
+        internal JvmTestCodeLens(JvmCodeElement element, bool debug) { this.element = element; this.debug = debug; }
+
+        public override void Dispose() { }
+
+        private bool IsClass => element.Element.Kind != nameof(CodeDeclarationKind.Function);
+
+        public override Task<CodeLensLabel> GetLabelAsync(CodeElementContext codeElementContext, CancellationToken token) =>
+            Task.FromResult(new CodeLensLabel
+            {
+                Text = (debug ? "Debug test" : "Run test") + (IsClass ? "s" : ""),
+                Tooltip = (debug ? "Run with Gradle and debug " : "Run with Gradle ") + (IsClass ? "the tests of " : "") + element.Element.Name +
+                    (debug ? " in the Kotlin/JVM debugger." : ". Results appear in the Kotlin Output pane."),
+            });
+
+        public override async Task ExecuteAsync(CodeElementContext codeElementContext, IClientContext clientContext, CancellationToken cancelToken)
+        {
+            if (element.Path.Length == 0) return;
+            var position = JvmCodeLensPosition.Of(codeElementContext.Range);
+            var model = await AsyncServiceProvider.GlobalProvider.GetServiceAsync<SComponentModel, IComponentModel>();
+            // The run outlives the click: Visual Studio cancels lens invocations when the editor moves on.
+            await model.GetService<KotlinTestLensRunner>().RunAsync(element.Path, position.Line + 1, debug);
+        }
+    }
+
     /// <summary>
     /// "N references" / "N implementations" from the language server that owns the file (Kotlin LSP for
     /// <c>.kt</c>, Eclipse JDT LS for <c>.java</c>). A click puts the caret on the name and runs Visual Studio's

@@ -37,6 +37,12 @@ try {
     $null = Read-Entry 'Grammars/Kotlin.tmLanguage.json'
     $null = Read-Entry 'Build/DiscoverTasks.gradle'
     $null = Read-Entry 'Build/ImportModel.gradle'
+    # Test Explorer (T34): the VSTest adapter, its Core dependency and the Gradle test script ship at the extension root.
+    $testScript = Read-Entry 'Build/TestRun.gradle'
+    if (-not $testScript.Contains('VISTUDIO_TEST\t')) { throw 'Build/TestRun.gradle does not print the structured test protocol.' }
+    if ('Vistudio.Kotlin.TestAdapter.dll' -notin $manifest.PackageManifest.Assets.Asset.Path -or
+        ($manifest.PackageManifest.Assets.Asset | Where-Object { $_.Path -eq 'Vistudio.Kotlin.TestAdapter.dll' }).Type -ne 'UnitTestExtension') { throw 'The test adapter is not a UnitTestExtension asset.' }
+    foreach ($name in @('Vistudio.Kotlin.TestAdapter.dll', 'Vistudio.Core.dll')) { if (-not $archive.GetEntry($name)) { throw "Missing VSIX file: $name" } }
     $entry = $archive.GetEntry('Vistudio.Vsix.dll')
     $stream = $entry.Open(); $bytes = [System.IO.MemoryStream]::new()
     try { $stream.CopyTo($bytes); $assembly = [System.Reflection.Assembly]::Load($bytes.ToArray()) }
@@ -61,6 +67,6 @@ try {
     }
     finally { $resources.Dispose() }
     if ($archive.Entries.FullName | Where-Object { $_ -match '^Microsoft\.VisualStudio\..*\.dll$' }) { throw 'Host SDK assemblies must not ship inside the VSIX.' }
-    Write-Output 'PASS: packaged file associations (Kotlin and the other languages), .properties grammar, vector icon resources, task discovery and host dependency isolation.'
+    Write-Output 'PASS: packaged file associations (Kotlin and the other languages), .properties grammar, vector icon resources, task discovery, test adapter and host dependency isolation.'
 }
 finally { $archive.Dispose() }

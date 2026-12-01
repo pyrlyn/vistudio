@@ -109,7 +109,8 @@ namespace Vistudio
             if (!CodeDeclarationScanner.IsSupportedFile(path)) return;
             var text = document.Text.CopyToString();
             var tags = new List<TaggedTrackingTextRange<CodeLensTag>>();
-            var declarations = CodeDeclarationScanner.Scan(path, text);
+            // Test classes and functions carry the Test trait for the Run test | Debug test lenses.
+            var declarations = Vistudio.Core.Testing.JvmTestScanner.MarkTests(path, text, CodeDeclarationScanner.Scan(path, text));
             var identifiers = CodeLensElement.Identifiers(declarations);
             for (var i = 0; i < declarations.Count; i++)
             {

@@ -30,8 +30,9 @@ namespace Vistudio.Core
             ownsJob = sharedJob == null;
             job = sharedJob ?? new ProcessJob();
             process = new Process { StartInfo = start, EnableRaisingEvents = true };
-            // Exited runs on the thread pool and can arrive after Dispose (StopAsync returns once the job ended the tree);
-            // reading ExitCode then throws, and an exception there would end the host process.
+            // Exited runs on the thread pool and can arrive after Dispose (StopAsync returns once the job ended the tree, or the
+            // process ended during construction after the exit code was taken); reading ExitCode then throws and would crash the
+            // host (Visual Studio's test host too).
             process.Exited += (_, __) =>
             {
                 try { exited.TrySetResult(process.ExitCode); }

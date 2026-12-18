@@ -1,3 +1,10 @@
+---
+title: "Test Explorer and test lenses validation (T34)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Test Explorer and test lenses validation (T34)
 
 > **Merged adapter.** The checks below were performed (2026-11-14) with the standalone `Vistudio.Kotlin.TestAdapter.dll`. The adapter was later merged with the one for Zig, Rust, Dart, C and C++ into `Vistudio.TestAdapter.dll` (same Kotlin/Java discovery, Gradle run and debugger attach code, now behind one discoverer and one executor), and the checks that need Windows, Visual Studio and a JDK have not been repeated since the merge.

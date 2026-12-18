@@ -1,0 +1,9 @@
+{
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "newFileLocation": "folder",
+  "newFileFolderPath": "docs",
+  "attachmentFolderPath": "docs/assets",
+  "alwaysUpdateLinks": true,
+  "userIgnoreFilters": ["bin/", "obj/", "artifacts/", ".vs/", ".gradle/", ".kotlin/", "build/", "zig-out/", ".zig-cache/", ".dart_tool/"]
+}

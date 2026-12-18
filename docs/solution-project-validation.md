@@ -1,3 +1,10 @@
+---
+title: "Solution Explorer project validation"
+tags:
+  - vistudio
+  - reference
+---
+
 # Solution Explorer project validation
 
 Scope: T16, opening `.kotlinproj` as a native Solution Explorer project with Gradle builds; T17, F5/Ctrl+F5 and the fast up-to-date check; T18, the native commands, Properties window and nodes that replaced Kotlin Project Explorer. Only the checks below were performed.

@@ -1,3 +1,10 @@
+---
+title: "Multiplatform and editor feature validation"
+tags:
+  - vistudio
+  - reference
+---
+
 # Multiplatform and editor feature validation
 
 ## Performed checks

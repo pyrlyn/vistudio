@@ -1,3 +1,10 @@
+---
+title: "CPU and memory while debugging: validation (T71)"
+tags:
+  - vistudio
+  - reference
+---
+
 # CPU and memory while debugging: validation (T71)
 
 What was checked, how, and what was not. Machine: Windows 11 on ARM64 (Parallels), Visual Studio 18 Community (ARM64), Eclipse Temurin JDK 21.0.12, Flutter 3.50.0 with Dart 3.14.0. Not installed here: cargo, zig, wasmtime, wasm-tools. Kotlin/Java F5 through the Kotlin server was not run in Visual Studio (section 5).

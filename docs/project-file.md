@@ -1,3 +1,10 @@
+---
+title: "Kotlin project metadata"
+tags:
+  - vistudio
+  - reference
+---
+
 # Kotlin project metadata
 
 `vistudio.kotlinproj` stores project settings and imported Gradle metadata. Visual Studio loads it as a Solution Explorer project (see [Solution Explorer project](#solution-explorer-project)); settings are edited in the Properties window and actions are project context-menu commands. Everything uses the existing classic Visual Studio SDK package and VSCT commands; no additional dependencies are required.
@@ -201,4 +208,4 @@ The module list covers the root build, not recursive imports of included/composi
 
 `tests/verify-project-metadata.ps1` can additionally generate a project against an actual Gradle root and installed JDK, invoke its `classes` task through the production process-start configuration and retain the XML/build output under artifacts. This is a core/Gradle integration check; it does not establish native Visual Studio UI acceptance.
 
-The first stage passed 283 assertions and a real Gradle `classes` check. The resolved-import stage adds model validation, failed-exit and in-flight cancellation tests; the full suite now passes 303 assertions plus packaging/rendering checks. `tests/test-gradle-import.ps1` exercises a real two-module Kotlin fixture using the existing wrapper/JDK/plugin versions: conflict resolution, transitive/project dependencies, plugin/runtime markers, reimport, failure preservation, removal and actual application compilation/execution. See [Gradle import validation](gradle-import-validation.md) for the recorded integration and native IDE acceptance evidence.
+The first stage passed 283 assertions and a real Gradle `classes` check. The resolved-import stage adds model validation, failed-exit and in-flight cancellation tests; the full suite now passes 303 assertions plus packaging/rendering checks. `tests/test-gradle-import.ps1` exercises a real two-module Kotlin fixture using the existing wrapper/JDK/plugin versions: conflict resolution, transitive/project dependencies, plugin/runtime markers, reimport, failure preservation, removal and actual application compilation/execution. See [[gradle-import-validation|Gradle import validation]] for the recorded integration and native IDE acceptance evidence.

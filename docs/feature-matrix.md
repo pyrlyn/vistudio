@@ -1,3 +1,10 @@
+---
+title: "Features of each language (T74)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Features of each language (T74)
 
 Creator request (2026-11-21): build a language × feature matrix; where a feature exists for some languages and not others, carry it over with the pattern of the existing implementation; where it exists for one language only, first extract a shared interface or base class, then connect every language; leave what the platform cannot support as an explicit stub with the reason; run the tests of every language and attach the updated matrix.

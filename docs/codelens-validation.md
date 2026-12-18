@@ -1,3 +1,10 @@
+---
+title: "CodeLens validation (T35)"
+tags:
+  - vistudio
+  - reference
+---
+
 # CodeLens validation (T35)
 
 Checks actually performed for Kotlin and Java CodeLens. Visual Studio Community 2026 18.12.12405.243, Kotlin LSP 271.2085.0, Eclipse JDT LS from `redhat.java` 1.56.0, Gradle JDK 11.0.31.

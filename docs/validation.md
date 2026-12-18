@@ -1,3 +1,10 @@
+---
+title: "Validation of version 0.1.0"
+tags:
+  - vistudio
+  - reference
+---
+
 # Validation of version 0.1.0
 
 ## Environment

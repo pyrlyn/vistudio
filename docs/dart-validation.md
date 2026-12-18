@@ -1,3 +1,10 @@
+---
+title: "Dart and Flutter validation"
+tags:
+  - vistudio
+  - reference
+---
+
 # Dart and Flutter validation
 
 What was run for T52-T57, on which machine, and what it showed. Only checks listed here were performed.

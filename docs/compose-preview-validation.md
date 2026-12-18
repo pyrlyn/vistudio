@@ -1,3 +1,10 @@
+---
+title: "Compose preview validation (T22)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Compose preview validation (T22)
 
 Checks performed for the Kotlin Compose Preview window. Only what is listed here was run.

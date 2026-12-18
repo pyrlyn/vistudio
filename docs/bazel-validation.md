@@ -1,3 +1,10 @@
+---
+title: "Bazel, build caches and Dart/Flutter icons: validation (T67-T70)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Bazel, build caches and Dart/Flutter icons: validation (T67-T70)
 
 What was run and what was not. Machine: Windows 11 on ARM, Visual Studio 18.12 build tools (MSBuild). Not installed: Bazel, bazelisk, buildifier, starpls, bazel-lsp, sccache, cargo, zig.

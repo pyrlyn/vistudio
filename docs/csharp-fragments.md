@@ -1,8 +1,15 @@
+---
+title: "Key C# fragments"
+tags:
+  - vistudio
+  - reference
+---
+
 # Key C# fragments
 
 These historical design excerpts are separate from the compiled implementation under `src/`. See the root README for the currently shipped feature set.
 
-These are integration excerpts for the architecture in [architecture.md](architecture.md), not a complete compilable VSIX. Types explicitly described as project contracts need implementation. SDK references, MEF exports for services, package registration, shutdown plumbing, and tests are not supplied. No fragments have been compiled or executed.
+These are integration excerpts for the architecture in [[architecture|architecture.md]], not a complete compilable VSIX. Types explicitly described as project contracts need implementation. SDK references, MEF exports for services, package registration, shutdown plumbing, and tests are not supplied. No fragments have been compiled or executed.
 
 ## 1. Register Kotlin files for the built-in LSP client
 
@@ -277,7 +284,7 @@ public async Task StartDebuggingAsync(
 
 Keep `Preparing`, `Building`, `StartingTarget`, `ConnectingAdapter`, `Configuring`, `Running`, `Stopped`, `Terminating`, and `Finished` states distinct. A rejected attach or canceled startup releases the launch lease. Detaching from an externally owned JVM leaves it running; terminating a plugin-owned launch cleans it up. The session owns adapter cleanup even when its target exits first.
 
-The adapter must implement DAP requests and Kotlin/JVM source mapping described in [architecture.md](architecture.md). A launch profile with `hostName` and `port` is insufficient to provide this functionality.
+The adapter must implement DAP requests and Kotlin/JVM source mapping described in [[architecture|architecture.md]]. A launch profile with `hostName` and `port` is insufficient to provide this functionality.
 
 For comparison, the SDK's actual custom transport hook is:
 

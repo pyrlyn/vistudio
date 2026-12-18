@@ -1,3 +1,10 @@
+---
+title: "Vistudio user guide"
+tags:
+  - vistudio
+  - guide
+---
+
 # Vistudio user guide
 
 ## Kotlin project in Solution Explorer
@@ -6,13 +13,13 @@ With the Gradle folder open (**File > Open > Folder**), **Tools > Kotlin > Creat
 
 Right-click the project for **Import Gradle Model**, **Run Tests with Gradle**, **Run with Gradle**, **Gradle Tasks...**, **Cancel Gradle** and **Edit Project File**. Select the project and press **F4** to edit its settings in the Properties window: Gradle JDK (detected installations or any JDK home), Gradle root, Build/Test/Run tasks, extra import configurations and the F5 entry point; the last import's Gradle and JVM versions are shown read-only. Invalid values are rejected with the reason.
 
-Import resolves modules, direct/transitive libraries, project references, recognized framework/plugin versions and source roots. The tree shows them per module (`Dependencies`, `Frameworks`), plus `Toolchain` (wrapper, Gradle JDK, last-import Gradle/JVM) and manually `Declared Metadata`; Properties shows requested versions and Gradle selection reasons. Failed or canceled imports preserve the last successful snapshot. Kotlin builds stay on Gradle, and the language-server JDK remains independent. See [the file structure, import scope and usage](docs/project-file.md).
+Import resolves modules, direct/transitive libraries, project references, recognized framework/plugin versions and source roots. The tree shows them per module (`Dependencies`, `Frameworks`), plus `Toolchain` (wrapper, Gradle JDK, last-import Gradle/JVM) and manually `Declared Metadata`; Properties shows requested versions and Gradle selection reasons. Failed or canceled imports preserve the last successful snapshot. Kotlin builds stay on Gradle, and the language-server JDK remains independent. See [[project-file|the file structure, import scope and usage]].
 
-**File > Open > Project/Solution** opens a `.kotlinproj` (or a `.sln` that contains one) as a Solution Explorer project: Gradle modules, source sets with their files, resolved dependencies per configuration and Gradle scripts. Solution Build, Rebuild and Clean run Gradle; output goes to the Build pane and compiler errors to the Error List. F5 and Ctrl+F5 debug or run the project's `main` with the Kotlin/JVM debugger (detected automatically or set with `DebugMainClass`). See [Solution Explorer project](docs/project-file.md#solution-explorer-project) and [its validation](docs/solution-project-validation.md).
+**File > Open > Project/Solution** opens a `.kotlinproj` (or a `.sln` that contains one) as a Solution Explorer project: Gradle modules, source sets with their files, resolved dependencies per configuration and Gradle scripts. Solution Build, Rebuild and Clean run Gradle; output goes to the Build pane and compiler errors to the Error List. F5 and Ctrl+F5 debug or run the project's `main` with the Kotlin/JVM debugger (detected automatically or set with `DebugMainClass`). See [[project-file#Solution Explorer project|Solution Explorer project]] and [[solution-project-validation|its validation]].
 
 ## New Kotlin projects
 
-**File > New > Project** (language filter **Kotlin**) creates a Gradle project with the wrapper and `vistudio.kotlinproj` from one of five templates: Kotlin Console App (JVM), Kotlin Class Library (JVM), Kotlin and Java App (JVM), Kotlin Multiplatform App (choose jvm, js, wasmJs and mingwX64 targets) and Compose Multiplatform Desktop App. The new project opens in Solution Explorer and its Gradle model is imported; Build runs Gradle and F5 debugs the console app's `main`. Versions match the samples (Gradle 8.14.7, Kotlin 2.4.21, Compose 1.12.2). See [New Project templates](docs/project-file.md#new-project-templates) and [their validation](docs/template-validation.md).
+**File > New > Project** (language filter **Kotlin**) creates a Gradle project with the wrapper and `vistudio.kotlinproj` from one of five templates: Kotlin Console App (JVM), Kotlin Class Library (JVM), Kotlin and Java App (JVM), Kotlin Multiplatform App (choose jvm, js, wasmJs and mingwX64 targets) and Compose Multiplatform Desktop App. The new project opens in Solution Explorer and its Gradle model is imported; Build runs Gradle and F5 debugs the console app's `main`. Versions match the samples (Gradle 8.14.7, Kotlin 2.4.21, Compose 1.12.2). See [[project-file#New Project templates|New Project templates]] and [their validation](docs/template-validation.md).
 
 ## Configure the language server
 
@@ -72,7 +79,7 @@ Open the Gradle root with **File > Open > Folder**, open a Kotlin source file, a
 - **F12** (`Edit.GoToDefinition`) opens the symbol's definition, including definitions in another Kotlin file.
 - **Shift+F12** (`Edit.FindAllReferences`) opens the native **Find All References** window. Double-click a result to open that usage. The host currently requests the declaration as well as references.
 
-These commands use Visual Studio's existing LSP routing and result UI. The extension does not replace keyboard bindings or search text to infer usages. Custom keyboard profiles may require assigning these commands under Tools > Options > Environment > Keyboard. See the [sample acceptance steps](samples/kotlin-jvm/README.md).
+These commands use Visual Studio's existing LSP routing and result UI. The extension does not replace keyboard bindings or search text to infer usages. Custom keyboard profiles may require assigning these commands under Tools > Options > Environment > Keyboard. See the [sample acceptance steps](../samples/kotlin-jvm/README.md).
 
 The VSIX normalizes the first outgoing `initialize` frame to remove VS-private completion-kind and diagnostic-tag enum values that the tested server rejects. All later frames, including `definition`, `references`, cancellation, document synchronization and streamed reference results, pass through unchanged. The SDK middleware does not intercept initialization on this host, so the adapter is at the connection's write stream.
 
@@ -99,17 +106,17 @@ Use **Tools > Kotlin > Gradle targets and tasks...** to discover the project's a
 
 **Tools > Kotlin > Run with Gradle** executes the configured Run tasks. Build, Test and Run each have independent settings. For KMP test suites choose `allTests` or a target's test task through the picker or Test tasks setting; plain JVM projects retain the `test` default. Output, cancellation, save-before-run and compiler diagnostics use the same pipeline as Build. A nonzero exit remains a failure; unsupported host targets are reported by Gradle. Browser development servers remain active until canceled. Programs needing standard input require an external terminal.
 
-See the [four-target sample and repeatable integration test](samples/kotlin-multiplatform/README.md). The tested runtime matrix is JVM, Windows Native (`mingwX64`), JS/Node and Wasm/Node. Other Native hosts and browser/device workflows require the corresponding toolchains and are not claimed tested. F5 debugging remains JVM-specific.
+See the [four-target sample and repeatable integration test](../samples/kotlin-multiplatform/README.md). The tested runtime matrix is JVM, Windows Native (`mingwX64`), JS/Node and Wasm/Node. Other Native hosts and browser/device workflows require the corresponding toolchains and are not claimed tested. F5 debugging remains JVM-specific.
 
-In a `.kotlinproj`, the Gradle import records each Multiplatform target (platform, source sets, configurations and its real build/test/run tasks) and the project kind (JVM, JS, Wasm, Native or Multiplatform). Solution Explorer shows shared source sets, a **Targets** node with one node per target (its own source sets and dependencies, platform icon, **Build/Run/Test &lt;target&gt;** context commands), and the **Startup target** project property selects the target for Run with Gradle, F5 and Ctrl+F5. JS, Wasm and Native targets have no debugger: F5 and Ctrl+F5 run the target's Gradle run task, and F5 also opens Vistudio Diagnostics on the program it starts (see [CPU and memory while debugging](#cpu-and-memory-while-debugging)); a target without a run task gets a message. See [Kotlin targets](docs/project-file.md#kotlin-targets).
+In a `.kotlinproj`, the Gradle import records each Multiplatform target (platform, source sets, configurations and its real build/test/run tasks) and the project kind (JVM, JS, Wasm, Native or Multiplatform). Solution Explorer shows shared source sets, a **Targets** node with one node per target (its own source sets and dependencies, platform icon, **Build/Run/Test &lt;target&gt;** context commands), and the **Startup target** project property selects the target for Run with Gradle, F5 and Ctrl+F5. JS, Wasm and Native targets have no debugger: F5 and Ctrl+F5 run the target's Gradle run task, and F5 also opens Vistudio Diagnostics on the program it starts (see [CPU and memory while debugging](#cpu-and-memory-while-debugging)); a target without a run task gets a message. See [[project-file#Kotlin targets|Kotlin targets]].
 
 ## Braces and diagnostics in the editor
 
-Curly braces share a color with their matching partner. Adjacent sibling pairs and immediate nesting levels use different colors from a six-color palette. Strings, character literals, backtick identifiers and nested comments are excluded; code inside string interpolation is included. Incomplete documents remain editable. Colors can be changed under **Fonts and Colors > Rainbow brace 1–6** (named "Kotlin brace 1–6" before; colors set there are kept). Java, Dart, Zig and Rust editors color their braces the same way, each with its own lexer (Java strings have no templates; Dart masks strings including `${...}`; Zig skips `\\` lines; Rust skips lifetimes, character literals and raw strings) and its own **Editor > Rainbow braces** setting in Tools > Options > Kotlin, Dart, Zig and Rust. WebAssembly text has no curly braces, and C/C++ editors stay with Visual Studio (see [the feature matrix](docs/feature-matrix.md)).
+Curly braces share a color with their matching partner. Adjacent sibling pairs and immediate nesting levels use different colors from a six-color palette. Strings, character literals, backtick identifiers and nested comments are excluded; code inside string interpolation is included. Incomplete documents remain editable. Colors can be changed under **Fonts and Colors > Rainbow brace 1–6** (named "Kotlin brace 1–6" before; colors set there are kept). Java, Dart, Zig and Rust editors color their braces the same way, each with its own lexer (Java strings have no templates; Dart masks strings including `${...}`; Zig skips `\\` lines; Rust skips lifetimes, character literals and raw strings) and its own **Editor > Rainbow braces** setting in Tools > Options > Kotlin, Dart, Zig and Rust. WebAssembly text has no curly braces, and C/C++ editors stay with Visual Studio (see [[feature-matrix|the feature matrix]]).
 
 Gradle errors and warnings are enabled by default in Error List and as editor squiggles. The inline layer also reads Visual Studio's LSP error tags. It places a compact, trimmed message after the entire source line (including its comment), with the full message on hover. Space-negotiating adornments reserve their own width and do not replace source text. Duplicate messages on a line are combined. Build markers disappear after an edit until the next build to avoid presenting outdated coordinates. Live semantic errors require a configured server that publishes diagnostics; build diagnostics appear after Gradle exits.
 
-The editor additions have been checked in Visual Studio: distinct source/script icons, default code-editor opening, adjacent/nested brace colors, live LSP errors after trailing comments, Gradle Error List entries, and recovery after editing and rebuilding. Single-click preview follows Visual Studio's **Preview Selected Items** preference; double-click opens a normal editor tab. See [the performed checks and remaining platform limits](docs/multiplatform-validation.md).
+The editor additions have been checked in Visual Studio: distinct source/script icons, default code-editor opening, adjacent/nested brace colors, live LSP errors after trailing comments, Gradle Error List entries, and recovery after editing and rebuilding. Single-click preview follows Visual Studio's **Preview Selected Items** preference; double-click opens a normal editor tab. See [[multiplatform-validation|the performed checks and remaining platform limits]].
 
 ## Kotlin/JVM debugging
 
@@ -145,13 +152,13 @@ F5 saves documents and runs the configured **Gradle Build tasks** first. A faile
 | Launch | The server's Gradle client gets `--daemon` and the daemon's registry in `toolArgs`, finds the daemon running, and reaches the program in seconds. |
 | End of the session | Stop Debugging, the program's end or closing Visual Studio ends the daemon and what it started, the program included. The daemon is registered in a folder of its own under `%LOCALAPPDATA%\Vistudio\debug-daemon` (no other Gradle client shares it, and the folder is removed afterwards) and lives in a process job owned by the session. |
 
-When a debug session still ends without the debugger attaching, the Kotlin pane says so (the server's 30 s wait, how long the session lasted, where Gradle's output is) instead of only Visual Studio's "exited with code 4294967295", and a JVM that such a launch left waiting for a debugger is found by its main class (`jps -l`) and ended. The 30 s still count from the launch request: the daemon shortens what happens in them (on the slow test machine 10-13 s from the launch request to the first breakpoint, where a launch without a daemon never attached) but does not lift the limit. Every start of a session pays for the start of its daemon; a daemon kept between sessions would be faster and is not done. Choices and their alternatives: T73 in [plan.md](plan.md); what was checked and what was not: [section 7 of the hot reload validation](docs/hot-reload-validation.md#7-f5-within-the-kotlin-servers-attach-wait-t73).
+When a debug session still ends without the debugger attaching, the Kotlin pane says so (the server's 30 s wait, how long the session lasted, where Gradle's output is) instead of only Visual Studio's "exited with code 4294967295", and a JVM that such a launch left waiting for a debugger is found by its main class (`jps -l`) and ended. The 30 s still count from the launch request: the daemon shortens what happens in them (on the slow test machine 10-13 s from the launch request to the first breakpoint, where a launch without a daemon never attached) but does not lift the limit. Every start of a session pays for the start of its daemon; a daemon kept between sessions would be faster and is not done. Choices and their alternatives: T73 in [plan.md](../plan.md); what was checked and what was not: [[hot-reload-validation#7. F5 within the Kotlin server's attach wait (T73)|section 7 of the hot reload validation]].
 
 The DAP connection uses a server-selected loopback port; there is no fixed JDWP port to configure. Stop the session before manually restarting the language server. Changing folders stops the debug session before replacing the server. Terminal input, remote attach, test debugging, coroutines and inline-function stepping are outside the validated scope. Internal-console output and ordinary JVM source debugging are the supported workflow.
 
 The transport resolves the backend's temporary object previews before returning them to Locals, retaining field expansion. It repeats only `variables`, never expression evaluations; unresolved previews become an explicit unavailable value after a two-second retry budget. Continuing, stepping, canceling or stopping ends retries for that suspension.
 
-When the backend sends `terminated` early, the transport continues forwarding output and allows up to five seconds for `exited`, then delivers the actual reported exit code before ending the session. It never substitutes success for a missing exit code. Stop Debugging and connection closure bypass that wait. For Gradle launches the backend reports the Gradle runner's status; a child's distinct exit code may also appear in Gradle's failure output. See [validation evidence and limitations](docs/validation.md).
+When the backend sends `terminated` early, the transport continues forwarding output and allows up to five seconds for `exited`, then delivers the actual reported exit code before ending the session. It never substitutes success for a missing exit code. Stop Debugging and connection closure bypass that wait. For Gradle launches the backend reports the Gradle runner's status; a child's distinct exit code may also appear in Gradle's failure output. See [[validation|validation evidence and limitations]].
 
 ### Hot reload
 
@@ -172,7 +179,7 @@ Limits:
 - JDK 21 and later print "A Java agent has been loaded dynamically" to the program's output at each reload; `"vmArgs": ["-XX:+EnableDynamicAgentLoading"]` in `launch.vs.json` hides it. The program must run on a JDK (the agent needs the `jdk.attach` module), Java 11 or later.
 - Programs started with **Run with Gradle**, and JS, Wasm and Native targets, are not reloaded. A Compose UI is not recomposed by a reload (JetBrains' Compose Hot Reload Gradle plugin is not integrated).
 
-Checks: `Vistudio.Tests.exe --hot-reload none` (unit, also in the default run), `--hot-reload` (a Kotlin + Java program under `gradlew run`, reloaded with the shipped script and agent), `--hot-reload debugger` (the same under the installed Kotlin server's debugger) and `tests/verify-hot-reload.ps1` (Visual Studio). What was run and what was not: [docs/hot-reload-validation.md](docs/hot-reload-validation.md).
+Checks: `Vistudio.Tests.exe --hot-reload none` (unit, also in the default run), `--hot-reload` (a Kotlin + Java program under `gradlew run`, reloaded with the shipped script and agent), `--hot-reload debugger` (the same under the installed Kotlin server's debugger) and `tests/verify-hot-reload.ps1` (Visual Studio). What was run and what was not: [[hot-reload-validation|docs/hot-reload-validation.md]].
 
 ### Kotlin expressions in Watch and Immediate
 
@@ -191,7 +198,7 @@ Examples at the sample's `EvaluationMain.kt` line 8:
 
 Function calls can change the target's state. Use Immediate for intentional one-off calls; Watch expressions may run again when Visual Studio refreshes them. Repeated explicit evaluations request a fresh result, without the transport retrying the expression. Invalid expressions display the backend diagnostic; some backend errors arrive as result text rather than failed DAP responses.
 
-This is suspended-frame expression evaluation, not a persistent Kotlin REPL. Declarations shared between commands, advanced language constructs and full IntelliJ evaluator parity are not claimed. Visual Studio's restricted hover/no-function-evaluation requests are forwarded unchanged; enforcement of their flags depends on the backend. See the [repeatable sample checks](samples/kotlin-jvm/README.md).
+This is suspended-frame expression evaluation, not a persistent Kotlin REPL. Declarations shared between commands, advanced language constructs and full IntelliJ evaluator parity are not claimed. Visual Studio's restricted hover/no-function-evaluation requests are forwarded unchanged; enforcement of their flags depends on the backend. See the [repeatable sample checks](../samples/kotlin-jvm/README.md).
 
 Saved Watch expressions are also tested on the first stop after restarting Visual Studio. For the official `intellij-server.exe`, the extension sets the server's hover budget to 4000 ms instead of its 500 ms default, within Visual Studio's 5000 ms request budget. This waits for the original evaluation, without retrying it or relaxing its restriction flags. Existing `IJ_JAVA_OPTIONS` and an explicit timeout override are preserved; machine environment and Gradle options are unchanged. Slow evaluations can still reach the bounded deadline, and custom launchers require their own backend configuration.
 
@@ -203,7 +210,7 @@ Suggestions contain the selected frame's local variables and arguments, and the 
 
 Member lists also include **methods and extension functions**, with overload signatures, from the real Kotlin language server. For example, `target.bu` offers `bumpMethod()` and an imported `bumpExtension()`. Accepting a callable inserts its **name only**; add parentheses/arguments and explicitly submit the expression when you intend to invoke it. Showing or accepting suggestions does not call the method.
 
-The extension captures the selected frame's source file and line, then places the receiver chain at that position in a separate in-memory copy of the saved Kotlin source. This preserves **local extensions, file-private and class-private extensions, declared/inferred generic arguments and generic bounds** for Kotlin semantic analysis. For example, the same `items.lex` prefix in frames with `List<String>` and `List<Int>` offers different applicable extensions; a generic extension's result becomes `String?` or `Int?`. JVM type erasure does not determine these lists. A compiler-checked fallback now handles omitted member extensions on the enclosing class's `T` and `List<T>`. It isolates generic owner identities using semantic rename results in analysis-only text and resolves candidate calls with signature help. The real-server/JVM frame checks pass; native Watch/Immediate acceptance of this latest fix remains pending because desktop automation could not reliably target the test IDE. See [validation](docs/validation.md#enclosing-class-generic-extension-fix).
+The extension captures the selected frame's source file and line, then places the receiver chain at that position in a separate in-memory copy of the saved Kotlin source. This preserves **local extensions, file-private and class-private extensions, declared/inferred generic arguments and generic bounds** for Kotlin semantic analysis. For example, the same `items.lex` prefix in frames with `List<String>` and `List<Int>` offers different applicable extensions; a generic extension's result becomes `String?` or `Int?`. JVM type erasure does not determine these lists. A compiler-checked fallback now handles omitted member extensions on the enclosing class's `T` and `List<T>`. It isolates generic owner identities using semantic rename results in analysis-only text and resolves candidate calls with signature help. The real-server/JVM frame checks pass; native Watch/Immediate acceptance of this latest fix remains pending because desktop automation could not reliably target the test IDE. See [[validation#Enclosing-class generic extension fix|validation]].
 
 Every LSP analysis document is closed after its request, including on cancellation or error. Requests from both windows are serialized: at most the primary snapshot and one isolated call probe are open together. Empty incomplete LSP lists receive at most three bounded completion requeries; expression evaluation is never retried for suggestions. No scratch file is written, no original document is changed, and no DAP `evaluate`, backend completion-apply command, or Gradle invocation is used to obtain suggestions. Rename results are applied to a temporary string only, never to the workspace or editor. Native local/argument enumeration disables automatic property/function evaluation. Requests are debounced, have a five-second deadline and are canceled when the expression or debugger context changes. The backend's DAP completion capability remains false; semantic suggestions use its LSP connection.
 
@@ -211,7 +218,7 @@ Semantic completion requires a readable `.kt` source and a valid selected-frame 
 
 ## Java alongside Kotlin
 
-Kotlin/JVM projects that also contain Java sources (`src/main/java`) are supported in the same workspace and the same debug session. The [mixed sample](samples/kotlin-java-jvm) has Kotlin calling Java and Java calling Kotlin.
+Kotlin/JVM projects that also contain Java sources (`src/main/java`) are supported in the same workspace and the same debug session. The [mixed sample](../samples/kotlin-java-jvm) has Kotlin calling Java and Java calling Kotlin.
 
 | Feature | `.kt` files | `.java` files |
 | --- | --- | --- |
@@ -226,7 +233,7 @@ JDT LS imports the Gradle build itself. Vistudio passes it an init script that a
 
 **Debugging** uses the existing F5 path. Set breakpoints in `.kt` and `.java` files, start from a Kotlin or Java `main` (launch.vs.json `project` may be a `.java` file, `mainClass` the Java class), and step across the language boundary. Call Stack shows each frame's language (Kotlin or Java). Watch and Immediate evaluate Java expressions in Java frames; their completion offers the frame's locals, arguments and fields as Java names (Kotlin-only semantic suggestions stay in Kotlin frames).
 
-Kotlin/JS, Kotlin/Wasm and Kotlin/Native debugging are approved as later phases in [the roadmap](roadmap.md).
+Kotlin/JS, Kotlin/Wasm and Kotlin/Native debugging are approved as later phases in [the roadmap](../roadmap.md).
 
 ## Compose Multiplatform previews
 
@@ -254,7 +261,7 @@ Requirements and limits:
 - One preview runs at a time. Closing the window, **Back**, closing the folder or solution, and exiting Visual Studio end the host and the daemon; both run in job objects, so they also end if Visual Studio is killed. The host loads the module's classes from a private copy under `%LOCALAPPDATA%\Vistudio\compose-live`, so builds and `clean` are never blocked by a running preview.
 - The limits of the images apply: a JVM target with Compose for desktop, top-level parameterless functions. The preview is one offscreen scene: code that opens windows of its own (`Window`, `application`) is not something it can show.
 
-The [Compose Multiplatform sample](samples/compose-multiplatform) has a Compose module (desktop JVM and Wasm targets) and a plain Kotlin Multiplatform module. See [the performed checks](docs/compose-preview-validation.md).
+The [Compose Multiplatform sample](../samples/compose-multiplatform) has a Compose module (desktop JVM and Wasm targets) and a plain Kotlin Multiplatform module. See [[compose-preview-validation|the performed checks]].
 
 ## CodeLens
 
@@ -272,11 +279,11 @@ Kotlin (`.kt`) and Java (`.java`) files show CodeLens above declarations, as C# 
 
 Counts and override bases come from the language server that owns the file: the Kotlin language server for `.kt`, Eclipse JDT LS for `.java` (Tools > Options > Kotlin). Until the server has finished initialization and Gradle import the lens shows `- references` and fills in by itself. Counts refresh a few seconds after edits. A Java declaration's count includes only Java usages, because JDT LS does not see Kotlin sources; a Kotlin declaration's count comes from the Kotlin server.
 
-Lenses are VisualStudio.Extensibility parts hosted in-process next to the VSSDK package. Turn them on or off with **Tools > Options > Text Editor > All Languages > CodeLens**. See [the performed checks](docs/codelens-validation.md).
+Lenses are VisualStudio.Extensibility parts hosted in-process next to the VSSDK package. Turn them on or off with **Tools > Options > Text Editor > All Languages > CodeLens**. See [[codelens-validation|the performed checks]].
 
 ## Tests in Test Explorer
 
-Test Explorer (**Test > Test Explorer**) lists and runs the tests of Kotlin, Java, Zig, Rust, Dart, C and C++ projects through one adapter, `Vistudio.TestAdapter.dll`. Kotlin and Java tests run through Gradle (below). Zig, Rust, Dart, C and C++ tests run with the language's own runner: choosing it, detection rules, the Vistudio Tests pane and limits are in [docs/test-runners.md](docs/test-runners.md). **Tools > Options > Vistudio > Tests** turns each of those languages on or off and fixes their runner.
+Test Explorer (**Test > Test Explorer**) lists and runs the tests of Kotlin, Java, Zig, Rust, Dart, C and C++ projects through one adapter, `Vistudio.TestAdapter.dll`. Kotlin and Java tests run through Gradle (below). Zig, Rust, Dart, C and C++ tests run with the language's own runner: choosing it, detection rules, the Vistudio Tests pane and limits are in [[test-runners|docs/test-runners.md]]. **Tools > Options > Vistudio > Tests** turns each of those languages on or off and fixes their runner.
 
 ### Kotlin and Java
 
@@ -288,7 +295,7 @@ Kotlin and Java tests of a Kotlin project appear in Test Explorer and run with G
 - **Debug selected** runs each JVM test task with one fork that waits for a debugger, then attaches the Kotlin/JVM debugger (the same DAP endpoint as F5) so breakpoints in tests and in the code under test bind. Kotlin/JS, Wasm and Native tests run only; Debug reports them as not debuggable.
 - **Editor lenses**: **Run test | Debug test** above a test function and **Run tests | Debug tests** above a test class run it with Gradle the same way; results go to the Kotlin Output pane (a failure is a clickable `file(line): error:` line). Test Explorer shows only its own runs.
 
-The adapter (`Vistudio.TestAdapter.dll`) is installed with the extension and runs in Visual Studio's test host; it can also be used with `vstest.console.exe <project>.kotlinproj /TestAdapterPath:<extension folder>`. Sample: [samples/kotlin-tests](samples/kotlin-tests) (JUnit 5, JUnit 4, kotlin.test, Kotest and a Java test). See [the performed checks](docs/test-validation.md).
+The adapter (`Vistudio.TestAdapter.dll`) is installed with the extension and runs in Visual Studio's test host; it can also be used with `vstest.console.exe <project>.kotlinproj /TestAdapterPath:<extension folder>`. Sample: [samples/kotlin-tests](../samples/kotlin-tests) (JUnit 5, JUnit 4, kotlin.test, Kotest and a Java test). See [[test-validation|the performed checks]].
 
 ## Inlay hints
 
@@ -325,7 +332,7 @@ The **Vistudio Diagnostics** window (View > Other Windows > Vistudio Diagnostics
 
 How the program is found: the Kotlin server starts the JVM through Gradle, so Vistudio waits (up to five minutes, for the first build) for a new JVM that `jps -l` lists with the launched main class; `jstat`/`jcmd` come from that JVM's own JDK, then the configured JDK, `JAVA_HOME` and PATH (a JRE has no `jstat`: only process counters are shown then). For Dart and Flutter the debug adapter's `dart.debuggerUris` event gives the VM service, whose `getVM` names the program's process (`dartvm.exe`, or the Flutter app). Both work while the program is stopped at a breakpoint.
 
-Checks: `Vistudio.Tests.exe --diagnostics` (unit checks; live checks against a JVM and a Dart VM when a JDK and a Dart SDK are found; `--diagnostics none` for unit checks only); `tests/verify-diagnostics.ps1` (Visual Studio through DTE and UI Automation). Results: [docs/diagnostics-validation.md](docs/diagnostics-validation.md).
+Checks: `Vistudio.Tests.exe --diagnostics` (unit checks; live checks against a JVM and a Dart VM when a JDK and a Dart SDK are found; `--diagnostics none` for unit checks only); `tests/verify-diagnostics.ps1` (Visual Studio through DTE and UI Automation). Results: [[diagnostics-validation|docs/diagnostics-validation.md]].
 
 ## Runtime ETW events for the Performance Profiler
 
@@ -392,7 +399,7 @@ Dart support lives in its own package (`Vistudio.Dart.DartPackage`, `src/Vistudi
 
 Commands have canonical names for key bindings and the Command Window: `Dart.Run`, `Dart.Debug`, `Dart.Stop`, `Dart.HotReload`, `Dart.HotRestart`, `Dart.ListDevices`, `Dart.RunTests`, `Dart.RunTestFile`, `Dart.DebugTestFile`, `Dart.RunIntegrationTests`, `Dart.PubGet`, `Dart.Analyze`, `Dart.Cancel`, `Dart.NewFlutterApp`, `Dart.RestartAnalysisServer`, `Dart.Settings`, and `Dart.Device <id>` sets the device.
 
-Checks: `Vistudio.Tests.exe --dart` (unit checks also in the default run) covers arguments and `cmd.exe` quoting, SDK resolution, package detection, command lines, the analyzer/compiler parsers, the Flutter daemon protocol, the JSON test protocol, the source scanner, launch arguments, settings and `.vs\settings.json` overrides, the grammar and DAP framing, then runs live checks against a real SDK (`VISTUDIO_FLUTTER_SDK`, Tools > Options or PATH). `tests/verify-dart.ps1` installs the VSIX into an isolated root suffix and drives the IDE through DTE. What was run on which machine is in [docs/dart-validation.md](docs/dart-validation.md).
+Checks: `Vistudio.Tests.exe --dart` (unit checks also in the default run) covers arguments and `cmd.exe` quoting, SDK resolution, package detection, command lines, the analyzer/compiler parsers, the Flutter daemon protocol, the JSON test protocol, the source scanner, launch arguments, settings and `.vs\settings.json` overrides, the grammar and DAP framing, then runs live checks against a real SDK (`VISTUDIO_FLUTTER_SDK`, Tools > Options or PATH). `tests/verify-dart.ps1` installs the VSIX into an isolated root suffix and drives the IDE through DTE. What was run on which machine is in [[dart-validation|docs/dart-validation.md]].
 
 ### Flutter widget preview
 
@@ -408,7 +415,7 @@ Live previews of Flutter widgets inside Visual Studio, built on the official Flu
 - **Flutter SDK search** (Run, Debug, tests and previews): the Flutter SDK folder setting, `FLUTTER_ROOT`, `flutter.bat` on PATH, fvm (`.fvmrc`, `.fvm\flutter_sdk`, global default), mise and asdf (project pins in `mise.toml` / `.tool-versions`, else the newest install), then standard folders (`C:\src\flutter`, `C:\flutter`, `%USERPROFILE%\flutter`, `%USERPROFILE%\development\flutter`, `%USERPROFILE%\tools\flutter`, Scoop, Chocolatey, ...). An invalid configured folder is reported, not replaced. Without an SDK, or with one older than 3.35, the window says so with **Set Flutter SDK path...** (folder picker, saved to the setting) or the `flutter upgrade` hint.
 - **Lifetime**: closing the window, closing the solution or folder, turning the feature off or exiting Visual Studio stops the previewer, the analysis server and the daemon; all three run in job objects, so they also end if Visual Studio is killed.
 
-Checks: `Vistudio.Tests.exe --flutter-preview` (unit checks also in the default run) and its live part on a copy of `samples/flutter-preview` (stages `dtd`, `preview`, `host`, `cancel`, `twopages`); `tests/verify-flutter-preview.ps1 -FlutterSdk <sdk>` is the end-to-end run in Visual Studio (isolated root suffix, DTE and UI Automation, screenshots in its evidence folder). See [docs/flutter-preview-validation.md](docs/flutter-preview-validation.md).
+Checks: `Vistudio.Tests.exe --flutter-preview` (unit checks also in the default run) and its live part on a copy of `samples/flutter-preview` (stages `dtd`, `preview`, `host`, `cancel`, `twopages`); `tests/verify-flutter-preview.ps1 -FlutterSdk <sdk>` is the end-to-end run in Visual Studio (isolated root suffix, DTE and UI Automation, screenshots in its evidence folder). See [[flutter-preview-validation|docs/flutter-preview-validation.md]].
 
 ## Language projects and packages
 
@@ -440,7 +447,7 @@ Every project gets a Packages node for its language's own package manager; Kotli
 
 A package node reads `name current → newer` when a newer version exists (icon: update available) and the Packages node counts them. Language projects check once in the background when they open; Kotlin projects check on **Check for Updates** (each check is a Gradle run). Context menu of a Packages node: **Add Package...**, **Check for Updates**, **Update All (within constraints)**, **Update All to Latest (N)**, **Open** the manifest. Of a package: **Update** / **Update to <version>**, **Update to Latest (<version>)**, **Go to Declaration**, **Remove** (asks first). Actions run one at a time with their commands and results in the "Packages" Output pane; edited manifests keep their encoding and BOM, and the versions are checked again afterwards. Names, versions and URLs are validated before they reach a command line or a manifest. Canonical command names: `Vistudio.AddPackage`, `Vistudio.CheckPackageUpdates`, `Vistudio.UpdateAllPackages`, `Vistudio.UpdateAllPackagesToLatest`, `Vistudio.OpenPackageManifest`, `Vistudio.UpdatePackage`, `Vistudio.UpdatePackageToLatest`, `Vistudio.GoToPackageDeclaration`, `Vistudio.RemovePackage`, `Vistudio.RunLanguageProject`, `Vistudio.TestLanguageProject`, `Vistudio.CancelLanguageProject`.
 
-Checks: `Vistudio.Tests.exe --packages` (language catalog and icons, project files, commands, templates, every manager's manifest reader, report parser and actions; then live runs against the managers found on the machine; `--packages none` skips those) and `tests/verify-language-projects.ps1` (IDE through DTE). Results: [docs/language-projects-validation.md](docs/language-projects-validation.md).
+Checks: `Vistudio.Tests.exe --packages` (language catalog and icons, project files, commands, templates, every manager's manifest reader, report parser and actions; then live runs against the managers found on the machine; `--packages none` skips those) and `tests/verify-language-projects.ps1` (IDE through DTE). Results: [[language-projects-validation|docs/language-projects-validation.md]].
 
 ## Bazel files
 
@@ -453,7 +460,7 @@ BUILD, BUILD.bazel, MODULE.bazel, WORKSPACE(.bazel), REPO.bazel and `.bzl` files
 | Language server | starpls or bazel-lsp (user-installed, PATH or Tools > Options > Bazel) adds hover, Go To Definition and its own diagnostics; while it runs, rule and attribute names come from it. |
 | Settings | Tools > Options > Bazel, overridden per window by `vistudio.bazel.*` keys in `.vs\settings.json`. |
 
-Checks: `Vistudio.Tests.exe --bazel`. Results and what is not verified yet: [docs/bazel-validation.md](docs/bazel-validation.md).
+Checks: `Vistudio.Tests.exe --bazel`. Results and what is not verified yet: [[bazel-validation|docs/bazel-validation.md]].
 
 ## mise
 
@@ -475,6 +482,6 @@ Checks: `Vistudio.Tests.exe --mise` (also in the default run without the live pa
 
 ## Features of each language
 
-Which IDE feature each of the eight languages has (implemented, supplied by Visual Studio, an explicit stub with its reason, or open) is in [docs/feature-matrix.md](docs/feature-matrix.md). The table is data in `LanguageFeatureMatrix` (Core); `Vistudio.Tests.exe --feature-matrix` checks it against the scanners and prints it.
+Which IDE feature each of the eight languages has (implemented, supplied by Visual Studio, an explicit stub with its reason, or open) is in [[feature-matrix|docs/feature-matrix.md]]. The table is data in `LanguageFeatureMatrix` (Core); `Vistudio.Tests.exe --feature-matrix` checks it against the scanners and prints it.
 
 **Rust CodeLens** (rust-analyzer, Tools > Options > Rust > CodeLens): "N references" above functions, structs, enums and traits; **Run** / **Debug** above `fn main` (a `.rustproj` builds and starts under the native debugger, otherwise `cargo run`); **Run test** / **Debug test** above `#[test]` and `#[x::test]` functions. Run test runs `cargo test [--lib | --bin x | --test x] -- <path> --exact`, where the path adds the file's module path (`src/net/http.rs`: `net::http::tests::parses`); Debug test builds with `cargo test --no-run --message-format=json` and starts the test program of the file's crate under the native debugger with `<path> --exact --nocapture` in the package folder.

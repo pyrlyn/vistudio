@@ -1,3 +1,10 @@
+---
+title: "Scroll bar map validation (T40)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Scroll bar map validation (T40)
 
 Checks actually performed for the Kotlin/Java scroll bar map mode settings. Visual Studio Community 2026 18.12.

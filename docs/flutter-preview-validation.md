@@ -1,3 +1,10 @@
+---
+title: "Flutter widget preview: design and validation"
+tags:
+  - vistudio
+  - reference
+---
+
 # Flutter widget preview: design and validation
 
 What the Flutter widget preview does, how it is built, and which checks were run with which result. Only checks listed here were performed.

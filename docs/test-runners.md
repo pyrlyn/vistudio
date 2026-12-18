@@ -1,9 +1,16 @@
+---
+title: "Test runners for Zig, Rust, Dart, C and C++"
+tags:
+  - vistudio
+  - reference
+---
+
 # Test runners for Zig, Rust, Dart, C and C++
 
 Vistudio finds the tests of a project in its sources, runs them with the language's own test runner and reports
 per-test results in Test Explorer, the Vistudio Tests output pane and the Error List. The runner is never bundled: it
 is the user's installed toolchain. Kotlin and Java tests are handled by the same Test Explorer adapter but run through
-Gradle with their own scanner and debugger attach; see [Tests in Test Explorer](user-guide.md#tests-in-test-explorer).
+Gradle with their own scanner and debugger attach; see [[user-guide#Tests in Test Explorer|Tests in Test Explorer]].
 
 ## Where tests come from
 

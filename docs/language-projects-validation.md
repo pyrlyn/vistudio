@@ -1,3 +1,10 @@
+---
+title: "Language projects and packages: validation (T58-T62)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Language projects and packages: validation (T58-T62)
 
 What was run, on which machine, and what was seen. Machine: Windows 11 on ARM, Visual Studio Community 18.12 (ARM64), Flutter 3.50.0 / Dart 3.14.0, Conan 2.33.0, CMake 3.31.12 on PATH plus the CMake 4.3.1 bundled with Visual Studio, JDK 21.0.12 (Adoptium), Gradle 8.14.7 (wrapper). Not installed: Rust (cargo, rust-analyzer), Zig, ZLS, wkg, wasmtime, wasm-tools, wat_server.

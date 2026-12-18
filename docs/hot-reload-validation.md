@@ -1,3 +1,10 @@
+---
+title: "Kotlin/JVM hot reload: validation (T72)"
+tags:
+  - vistudio
+  - reference
+---
+
 # Kotlin/JVM hot reload: validation (T72)
 
 What was checked, how, and what was not. Machine: Windows 11 on ARM64 (Parallels), Visual Studio 18.12 Community (ARM64), Eclipse Temurin JDK 21.0.12 (x64, emulated), Gradle 8.14.7, Kotlin 2.4.21, Kotlin language server 271.2085.0. Date: 2026-11-16. This machine is slow for JVM work (x64 Java under emulation); the times below are from here.

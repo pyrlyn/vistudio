@@ -37,6 +37,7 @@ Not yet implemented: Native/JS/Wasm debug adapters, Android device management, a
 
 ## Documentation
 
+- [Documentation map](docs/Home.md): entry note of the Obsidian vault in `docs/`.
 - [User guide](docs/user-guide.md): language features, debugging, previews, Java, Zig, Dart/Flutter, Bazel and mise.
 - [Feature matrix](docs/feature-matrix.md)
 - [Architecture](docs/architecture.md)

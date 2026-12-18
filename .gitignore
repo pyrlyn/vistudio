@@ -10,3 +10,5 @@ samples/**/build/
 **/zig-out/
 **/.zig-cache/
 **/.dart_tool/
+.obsidian/workspace*.json
+.obsidian/cache

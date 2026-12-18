@@ -1,3 +1,10 @@
+---
+title: "Resolved Gradle import validation"
+tags:
+  - vistudio
+  - reference
+---
+
 # Resolved Gradle import validation
 
 ## Build and automated tests

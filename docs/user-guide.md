@@ -19,7 +19,7 @@ Import resolves modules, direct/transitive libraries, project references, recogn
 
 ## New Kotlin projects
 
-**File > New > Project** (language filter **Kotlin**) creates a Gradle project with the wrapper and `vistudio.kotlinproj` from one of five templates: Kotlin Console App (JVM), Kotlin Class Library (JVM), Kotlin and Java App (JVM), Kotlin Multiplatform App (choose jvm, js, wasmJs and mingwX64 targets) and Compose Multiplatform Desktop App. The new project opens in Solution Explorer and its Gradle model is imported; Build runs Gradle and F5 debugs the console app's `main`. Versions match the samples (Gradle 8.14.7, Kotlin 2.4.21, Compose 1.12.2). See [[project-file#New Project templates|New Project templates]] and [their validation](docs/template-validation.md).
+**File > New > Project** (language filter **Kotlin**) creates a Gradle project with the wrapper and `vistudio.kotlinproj` from one of five templates: Kotlin Console App (JVM), Kotlin Class Library (JVM), Kotlin and Java App (JVM), Kotlin Multiplatform App (choose jvm, js, wasmJs and mingwX64 targets) and Compose Multiplatform Desktop App. The new project opens in Solution Explorer and its Gradle model is imported; Build runs Gradle and F5 debugs the console app's `main`. Versions match the samples (Gradle 8.14.7, Kotlin 2.4.21, Compose 1.12.2). See [[project-file#New Project templates|New Project templates]] and [[validation#Gradle wrapper and NoDefaultCurrentDirectoryInExePath|the automated template checks]].
 
 ## Configure the language server
 

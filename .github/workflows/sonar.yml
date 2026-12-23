@@ -1,0 +1,40 @@
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sonar:
+    if: github.repository == 'pyrlyn/vistudio' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'))
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # C# analysis must wrap the actual MSBuild compilation. The generic scanner cannot replace it.
+      - name: Install pinned SonarScanner for .NET
+        run: dotnet tool install --tool-path "$env:RUNNER_TEMP/sonar-tools" dotnet-sonarscanner --version 12.2.0
+      - name: Begin SonarQube Cloud analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          & "$env:RUNNER_TEMP/sonar-tools/dotnet-sonarscanner.exe" begin /k:pyrlyn_vistudio /o:pyrlyn /d:sonar.host.url=https://sonarcloud.io /d:sonar.scanner.scanAll=false /d:sonar.token="$env:SONAR_TOKEN"
+      - name: Build VSIX and run existing regression tests
+        run: ./build.ps1
+      # The existing regression runner does not produce a supported coverage report.
+      - name: End SonarQube Cloud analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          & "$env:RUNNER_TEMP/sonar-tools/dotnet-sonarscanner.exe" end /d:sonar.token="$env:SONAR_TOKEN"

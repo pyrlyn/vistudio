@@ -231,7 +231,8 @@ namespace Vistudio.Core.Bazel
                 // Target patterns: //pkg/... needs the folder, //pkg:all the package.
                 if (root == null || !text.StartsWith("//", StringComparison.Ordinal)) return;
                 var recursive = text.EndsWith("/...", StringComparison.Ordinal);
-                var package = recursive ? text.Substring(2, text.Length - 6) : text.Substring(2, text.LastIndexOf(':') - 2);
+                // "//..." (every package) has no package name before "/...".
+                var package = recursive ? text.Substring(2, Math.Max(0, text.Length - 6)) : text.Substring(2, text.LastIndexOf(':') - 2);
                 var patternFolder = BazelWorkspace.FolderOf(root, package);
                 if (recursive ? !Directory.Exists(patternFolder) : !BazelWorkspace.IsPackage(patternFolder))
                     diagnostics.Add(At(token, BazelSeverity.Warning, "missing-package", (recursive ? "Folder //" : "Package //") + package + " does not exist."));

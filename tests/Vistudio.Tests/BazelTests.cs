@@ -148,6 +148,8 @@ internal static class BazelTests
         var module = Check(root, "MODULE.bazel", "load(\"//:defs.bzl\", \"x\")\nregister_toolchains(\"//nope:all\", \"//lib/...\")\n");
         check(Has(module, "load-in-module", BazelSeverity.Error, 0) && Has(module, "missing-package", BazelSeverity.Warning, 1) && module.Count(d => d.Line == 1) == 1,
             "MODULE.bazel: no load(), toolchain patterns accepted: " + string.Join("; ", module));
+        var everything = Check(root, "MODULE.bazel", "register_toolchains(\"//...\", \"//:all\")\n");
+        check(everything.Count == 0, "MODULE.bazel: the whole-workspace patterns //... and //:all are accepted: " + string.Join("; ", everything));
         var bzl = Check(root, "defs.bzl", "def f(ctx):\n    return [DefaultInfo(files = depset(ctx.files.srcs))]\n");
         check(bzl.Count == 0, ".bzl definitions are fine: " + string.Join("; ", bzl));
     }
@@ -283,7 +285,12 @@ internal static class BazelTests
 
         // A fake bazelisk in the project folder stands in for Bazel: "bazel" falls back to it.
         File.WriteAllText(Path.Combine(bazelFolder, "bazelisk.cmd"), "@echo off\r\n");
-        var commands = project.CommandsWithNotes("build");
+        // PATH is cut to Windows itself, because a Bazel installed on the machine would be found first.
+        var path = Environment.GetEnvironmentVariable("PATH");
+        IReadOnlyList<(System.Diagnostics.ProcessStartInfo Start, string? Note)> commands;
+        Environment.SetEnvironmentVariable("PATH", Environment.SystemDirectory);
+        try { commands = project.CommandsWithNotes("build"); }
+        finally { Environment.SetEnvironmentVariable("PATH", path); }
         check(commands.Count == 1 && commands[0].Start.Arguments.IndexOf("bazelisk.cmd", StringComparison.OrdinalIgnoreCase) >= 0 && commands[0].Start.Arguments.Contains("--disk_cache=")
             && commands[0].Note != null && commands[0].Note!.StartsWith("Bazel cache"), "bazel resolves to bazelisk and gets the disk cache: " + commands[0].Start.Arguments);
         project.Set("BuildCache", "false");

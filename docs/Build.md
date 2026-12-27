@@ -54,6 +54,9 @@ Installing the built package and the isolated test profile are described in the
 without arguments it executes the default checks and prints `PASS` with the assertion count, or
 writes the failure and returns 1.
 
+GitHub runs the `--bazel` and the default checks on Windows for every pull request
+([ci.yml](../.github/workflows/ci.yml)). It does not build the VSIX.
+
 A first argument selects one group instead:
 
 | Argument | Group |

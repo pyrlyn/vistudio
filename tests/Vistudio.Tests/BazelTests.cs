@@ -285,7 +285,12 @@ internal static class BazelTests
 
         // A fake bazelisk in the project folder stands in for Bazel: "bazel" falls back to it.
         File.WriteAllText(Path.Combine(bazelFolder, "bazelisk.cmd"), "@echo off\r\n");
-        var commands = project.CommandsWithNotes("build");
+        // PATH is cut to Windows itself, because a Bazel installed on the machine would be found first.
+        var path = Environment.GetEnvironmentVariable("PATH");
+        IReadOnlyList<(System.Diagnostics.ProcessStartInfo Start, string? Note)> commands;
+        Environment.SetEnvironmentVariable("PATH", Environment.SystemDirectory);
+        try { commands = project.CommandsWithNotes("build"); }
+        finally { Environment.SetEnvironmentVariable("PATH", path); }
         check(commands.Count == 1 && commands[0].Start.Arguments.IndexOf("bazelisk.cmd", StringComparison.OrdinalIgnoreCase) >= 0 && commands[0].Start.Arguments.Contains("--disk_cache=")
             && commands[0].Note != null && commands[0].Note!.StartsWith("Bazel cache"), "bazel resolves to bazelisk and gets the disk cache: " + commands[0].Start.Arguments);
         project.Set("BuildCache", "false");

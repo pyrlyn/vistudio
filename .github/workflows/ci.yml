@@ -1,0 +1,31 @@
+# The regression executable on Windows. The VSIX and the acceptance scripts need Visual Studio (build.ps1).
+# Runs by itself when a pull request is opened or leaves draft, later by hand.
+name: ci
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+jobs:
+  test:
+    name: build and regression checks
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: dotnet build tests/Vistudio.Tests/Vistudio.Tests.csproj -c Release
+      - name: Bazel checks
+        run: tests/Vistudio.Tests/bin/Release/net472/Vistudio.Tests.exe --bazel
+      - name: Default checks
+        run: tests/Vistudio.Tests/bin/Release/net472/Vistudio.Tests.exe

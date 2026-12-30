@@ -5,9 +5,15 @@
 
 An installable C# VSIX for **Visual Studio 2026 18.12+ (x64 or ARM64)**, using the classic Visual Studio SDK. It provides Kotlin file icons and editor associations, syntax and brace coloring, LSP navigation, Gradle build/run/test workflows for Multiplatform targets, editor diagnostics, and Kotlin/JVM debugging, plus Zig and Dart/Flutter support.
 
+## Get Vistudio
+
+The extension is available as [source on GitHub](https://github.com/pyrlyn/vistudio); no prebuilt VSIX has been published through GitHub Releases.
+Build the development VSIX on Windows using [the build instructions below](#build-the-extension), then install it in Visual Studio 2026 18.12+ (x64 or ARM64). This is not a published Marketplace installer.
+See [installation status](docs/Status.md).
+
 ## Install and use
 
-1. Build with `./build.ps1` from PowerShell, or use the generated `artifacts/Vistudio.Kotlin.vsix`.
+1. From a successful local build, use the generated `artifacts/Vistudio.Kotlin.vsix`.
 2. Close Visual Studio and open the VSIX installer. Restart Visual Studio after installation.
 3. Use **File > Open > Folder** to open the directory containing your project's `gradlew.bat`.
 4. Click a `.kt` or `.kts` file in Solution Explorer to preview it, or double-click to keep it open. Both extensions are registered with Visual Studio's code editor and Kotlin content type. Syntax and brace coloring work without a language server. This VSIX registers Visual Studio associations, not Windows Explorer default applications. Java `.properties` files (`gradle.properties`, `local.properties`, `gradle-wrapper.properties`, resource bundles) also open in the code editor with their own icon and a Vistudio TextMate grammar, since Visual Studio ships none: `#`/`!` comments, keys, `=`/`:` separators, `\uXXXX` and backslash escapes, line continuations, `true`/`false` and numeric values, and `{0}`/`${name}` placeholders.
@@ -53,4 +59,4 @@ Not yet implemented: Native/JS/Wasm debug adapters, Android device management, a
 - [Illustrative C# integration fragments](docs/csharp-fragments.md)
 - [Validation and test installation](docs/validation.md)
 
-The architecture documents describe the larger intended feature set. This README describes the implementation shipped in version 0.1.0.
+The architecture documents describe the larger intended feature set. This README describes the implementation of the development package, version 0.1.0.

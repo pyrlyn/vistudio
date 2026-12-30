@@ -12,6 +12,7 @@ with support for Java, Zig, Dart/Flutter, Rust, C, C++, WebAssembly, Bazel files
 
 ## Start here
 
+- [[Status|Installation and release status]]: availability of the source and locally built VSIX.
 - [[Overview]]: what the project is, what works today and what is planned.
 - [[user-guide|User guide]]: every feature from the user's side, with settings and commands.
 - [[feature-matrix|Feature matrix]]: which feature exists for which language.

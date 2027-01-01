@@ -16,6 +16,7 @@ with support for Java, Zig, Dart/Flutter, Rust, C, C++, WebAssembly, Bazel files
 - [[Overview]]: what the project is, what works today and what is planned.
 - [[user-guide|User guide]]: every feature from the user's side, with settings and commands.
 - [[feature-matrix|Feature matrix]]: which feature exists for which language.
+- [[remaining-work|Remaining work]]: what is left to do, by priority.
 
 ## Design
 

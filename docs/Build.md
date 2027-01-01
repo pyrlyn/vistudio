@@ -8,8 +8,8 @@ tags:
 # Build and test
 
 The extension builds only on Windows with Visual Studio's full-framework MSBuild. MSBuild builds
-the C# projects; it is never used for a user's Kotlin project. The repository has no CI workflow:
-every check runs locally.
+the C# projects; it is never used for a user's Kotlin project. Part of the checks runs on GitHub,
+the rest only locally: see [[#Checks on GitHub]].
 
 ## Toolchain
 
@@ -48,14 +48,23 @@ Visual Studio.
 Installing the built package and the isolated test profile are described in the
 [README](../README.md) and in [[validation#Reproduce the test installation]].
 
+## Checks on GitHub
+
+| Check | When | What it covers |
+| --- | --- | --- |
+| [ci.yml](../.github/workflows/ci.yml) | a pull request is opened, reopened or leaves draft; by hand | Builds the regression executable with `dotnet build` on `windows-2025` and runs the `--bazel` and the default checks. It does not build the VSIX |
+| SonarCloud Code Analysis | pull requests, drafts included, and `master` | SonarCloud reads the sources itself (automatic analysis). No workflow, build or token of this repository is involved |
+
+Building and checking the VSIX is still a local step. It can move to GitHub without a runner of our
+own: on 23 December 2026 `build.ps1` built the VSIX and the tests on a `windows-2025` runner. That
+run then stopped in one Bazel check, which found the runner's own Bazel; the check no longer looks
+at it. `verify-vsix.ps1` and `verify-icon-rendering.ps1` have not run there yet.
+
 ## Regression executable
 
 `tests/Vistudio.Tests/bin/<Configuration>/net472/Vistudio.Tests.exe` uses no test framework. Run
 without arguments it executes the default checks and prints `PASS` with the assertion count, or
 writes the failure and returns 1.
-
-GitHub runs the `--bazel` and the default checks on Windows for every pull request
-([ci.yml](../.github/workflows/ci.yml)). It does not build the VSIX.
 
 A first argument selects one group instead:
 
